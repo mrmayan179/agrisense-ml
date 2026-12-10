@@ -1,0 +1,11 @@
+{
+  "total_holdout": 1205,
+  "total_errors": 102,
+  "mixed_pixel_errors": 54,
+  "pure_pixel_errors": 48,
+  "sample_error_index": 12,
+  "sample_true_class": "Cropland",
+  "sample_pred_class": "Permanent_Water",
+  "sample_confidence_pct": 75.0,
+  "sample_is_pure": false
+}

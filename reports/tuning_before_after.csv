@@ -1,0 +1,5 @@
+model_name,before_accuracy_pct,after_accuracy_pct,accuracy_delta_pct,before_macro_f1,after_macro_f1,before_log_loss,after_log_loss,best_cv_macro_f1,best_params
+RandomForest,91.62,91.54,-0.08,0.8222,0.8206,0.2918,0.2906,0.8574,"{""clf__n_estimators"": 120, ""clf__min_samples_leaf"": 1, ""clf__max_features"": ""sqrt"", ""clf__max_depth"": null}"
+LightGBM,90.04,91.12,1.08,0.8046,0.8114,0.3919,0.305,0.8528,"{""clf__subsample"": 1.0, ""clf__num_leaves"": 45, ""clf__n_estimators"": 120, ""clf__learning_rate"": 0.06, ""clf__colsample_bytree"": 1.0}"
+SVC_RBF,90.37,89.71,-0.66,0.8035,0.7987,0.278,0.2806,0.8614,"{""clf__gamma"": 0.05, ""clf__C"": 10.0}"
+MLPClassifier,89.05,89.38,0.33,0.7863,0.7842,0.2748,0.2723,0.8603,"{""clf__learning_rate_init"": 0.003, ""clf__hidden_layer_sizes"": [64, 32], ""clf__alpha"": 0.001}"

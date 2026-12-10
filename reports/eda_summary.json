@@ -1,0 +1,14 @@
+{
+  "total_rows": 6000,
+  "feature_count": 21,
+  "duplicate_rows": 0,
+  "total_missing_in_features": 0,
+  "class_distribution": {
+    "Cropland": 957,
+    "Tree_Cover": 1242,
+    "Permanent_Water": 2746,
+    "Built_Up": 1055
+  },
+  "pure_pixel_count": 4015,
+  "mixed_pixel_count": 1985
+}

@@ -1,0 +1,5 @@
+buffer_pixels,buffer_meters,samples_evaluated,holdout_accuracy_pct,macro_f1
+0,0,1205,91.54,0.8206
+25,250,908,91.41,0.8295
+50,500,669,91.33,0.8396
+100,1000,450,93.11,0.7948

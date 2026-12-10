@@ -1,0 +1,7 @@
+{
+  "overall_holdout_acc_pct": 91.54,
+  "pure_interior_n": 853,
+  "pure_interior_acc_pct": 94.37,
+  "mixed_boundary_n": 352,
+  "mixed_boundary_acc_pct": 84.66
+}

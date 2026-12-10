@@ -1,0 +1,21 @@
+# Virtual environment & caches
+.venv/
+venv/
+__pycache__/
+*.py[cod]
+*$py.class
+.pytest_cache/
+.ipynb_checkpoints/
+
+# Local SQLite database (auto-initialized on startup)
+database/*.db
+database/*.db-journal
+
+# OS / editor noise & internal planning notes
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
+*.log
+implementation_plan.md
+CSE431_Gap_Analysis_and_Pipeline_Plan.pdf

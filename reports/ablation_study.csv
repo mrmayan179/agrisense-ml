@@ -1,0 +1,4 @@
+experiment,feature_count,holdout_accuracy_pct,balanced_acc_pct,macro_f1
+Exp 1: Raw Spectral Bands Only,5,84.65,73.31,0.7187
+Exp 2: Bands + Single-Date Indices,12,81.33,69.51,0.6731
+Exp 3: Full Multi-Temporal + Engineered Ratios,23,91.54,80.72,0.8206

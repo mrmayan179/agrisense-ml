@@ -1,0 +1,6 @@
+model_name,val_accuracy_pct,val_macro_f1,test_accuracy_pct,test_balanced_acc_pct,test_macro_f1,test_weighted_f1,test_roc_auc_ovr,test_log_loss
+RandomForest (Tuned),88.18,0.8571,91.54,80.72,0.8206,0.9127,0.9741,0.2906
+VotingEnsemble (RF+LGBM+SVC),88.09,0.856,91.62,81.15,0.8222,0.9138,0.9741,0.2451
+SVC_RBF (Tuned),87.84,0.852,89.71,79.88,0.7987,0.8966,0.9633,0.2806
+MLPClassifier (Tuned),87.51,0.8471,89.38,78.29,0.7842,0.8921,0.9688,0.2723
+LightGBM (Tuned),87.01,0.842,91.12,80.42,0.8114,0.9089,0.9706,0.305

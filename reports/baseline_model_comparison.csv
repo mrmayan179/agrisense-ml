@@ -1,0 +1,10 @@
+model_name,algorithm_family,source,val_accuracy_pct,val_macro_f1,test_accuracy_pct,test_balanced_acc_pct,test_macro_f1,test_weighted_f1,test_roc_auc,test_log_loss,fit_time_sec
+RandomForest,Bagging Ensemble,Existing (NASA Repo),88.09,0.8558,91.62,80.8,0.8222,0.9136,0.9741,0.2918,0.18
+XGBoost,Boosting Ensemble,Existing (NASA Repo),87.26,0.8452,91.45,80.86,0.8205,0.9122,0.966,0.336,0.48
+ExtraTrees,Bagging Ensemble,Existing (NASA Repo),87.51,0.8491,91.12,79.86,0.8137,0.9082,0.9727,0.2692,0.11
+LightGBM,Boosting Ensemble,Existing (NASA Repo),87.59,0.8493,90.04,80.53,0.8046,0.9001,0.9681,0.3919,0.22
+SVC_RBF,Kernel / Margin-Based,New (Added),87.76,0.8504,90.37,79.54,0.8035,0.9014,0.9634,0.278,0.25
+LogisticRegression,Linear / Generalized Linear,New (Added),86.01,0.833,90.12,78.61,0.7967,0.8989,0.9636,0.2906,0.1
+MLPClassifier,Neural Network,New (Added),87.59,0.8493,89.05,78.85,0.7863,0.8907,0.9701,0.2748,0.25
+KNeighborsClassifier,Distance-Based,New (Added),87.51,0.8505,88.63,78.06,0.782,0.8851,0.9527,1.0846,0.01
+DecisionTree,Single Decision Tree,New (Added),83.6,0.8004,87.05,78.19,0.7635,0.8741,0.8768,3.7887,0.05
