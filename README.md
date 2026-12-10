@@ -9,6 +9,19 @@
     <strong>Domain: Agriculture</strong>
   </p>
   <p><em>Study Area: High Barind Tract &mdash; Godagari Upazila, Rajshahi, Bangladesh (AEZ-26)</em></p>
+  <p>
+    <a href="https://agrisense-ml.streamlit.app">
+      <img src="https://img.shields.io/badge/Live%20Web%20App-Streamlit%20Cloud-059669?style=for-the-badge&logo=streamlit&logoColor=white" alt="Open Live App" />
+    </a>
+    &nbsp;
+    <img src="https://img.shields.io/badge/Holdout%20Accuracy-91.54%25-0f172a?style=for-the-badge" alt="Holdout Accuracy 91.54%" />
+    &nbsp;
+    <img src="https://img.shields.io/badge/Pure%20Pixel%20Acc-94.37%25-064e3b?style=for-the-badge" alt="Pure Pixel Accuracy 94.37%" />
+  </p>
+  <p>
+    <strong>Live Demo:</strong> <a href="https://agrisense-ml.streamlit.app">https://agrisense-ml.streamlit.app</a>
+    &bull; <code>demo@agrisense.local</code> / <code>demo1234</code>
+  </p>
 </div>
 
 ---
