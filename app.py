@@ -144,13 +144,77 @@ def render_brand_header() -> None:
     )
 
 
+def _rebuild_tuned_artifacts():
+    """Deterministically refit tuned pipelines from saved params if cross-OS joblib unpickling fails."""
+    from lightgbm import LGBMClassifier
+    from sklearn.ensemble import RandomForestClassifier, VotingClassifier
+    from sklearn.neural_network import MLPClassifier
+    from sklearn.pipeline import Pipeline
+    from sklearn.svm import SVC
+    from src.preprocessing import build_feature_pipeline
+
+    splits = load_spatial_splits()
+    tune_df = pd.read_csv(REPORTS_DIR / "tuning_before_after.csv")
+    best_params_map = {}
+    for _, row in tune_df.iterrows():
+        raw_p = json.loads(row["best_params"])
+        clean_p = {}
+        for k, v in raw_p.items():
+            key = k.replace("clf__", "")
+            clean_p[key] = tuple(v) if key == "hidden_layer_sizes" and isinstance(v, list) else v
+        best_params_map[row["model_name"]] = clean_p
+
+    builders = {
+        "RandomForest": lambda p: RandomForestClassifier(random_state=42, n_jobs=1, **p),
+        "LightGBM": lambda p: LGBMClassifier(random_state=42, n_jobs=1, verbose=-1, **p),
+        "SVC_RBF": lambda p: SVC(kernel="rbf", probability=True, random_state=42, **p),
+        "MLPClassifier": lambda p: MLPClassifier(max_iter=350, early_stopping=True, random_state=42, **p),
+    }
+
+    tuned_dict = {}
+    for name, fn in builders.items():
+        pipe = Pipeline([("prep", build_feature_pipeline()), ("clf", fn(best_params_map.get(name, {})))])
+        pipe.fit(splits.X_train, splits.y_train)
+        tuned_dict[name] = pipe
+
+    voting_est = VotingClassifier(
+        estimators=[
+            ("rf", tuned_dict["RandomForest"].named_steps["clf"]),
+            ("lgb", tuned_dict["LightGBM"].named_steps["clf"]),
+            ("svc", tuned_dict["SVC_RBF"].named_steps["clf"]),
+        ],
+        voting="soft",
+        n_jobs=1,
+    )
+    voting_pipe = Pipeline([("prep", build_feature_pipeline()), ("clf", voting_est)])
+    voting_pipe.fit(splits.X_train, splits.y_train)
+    tuned_dict["VotingEnsemble"] = voting_pipe
+
+    metadata = json.loads((MODELS_DIR / "model_metadata.json").read_text(encoding="utf-8"))
+    best_key = metadata.get("selected_key", "RandomForest")
+    best_pipe = tuned_dict.get(best_key, tuned_dict["RandomForest"])
+
+    X_train_t = best_pipe.named_steps["prep"].transform(splits.X_train)
+    bg_data = shap.kmeans(X_train_t, 40).data
+    return best_pipe, tuned_dict, metadata, bg_data
+
+
 @st.cache_resource
 def load_ml_artifacts():
-    best_pipe = joblib.load(MODELS_DIR / "best_pipeline.joblib")
-    tuned_dict = joblib.load(MODELS_DIR / "tuned_pipelines.joblib") if (MODELS_DIR / "tuned_pipelines.joblib").exists() else {}
     metadata = json.loads((MODELS_DIR / "model_metadata.json").read_text(encoding="utf-8"))
-    bg_data = joblib.load(MODELS_DIR / "shap_background.joblib") if (MODELS_DIR / "shap_background.joblib").exists() else None
-    return best_pipe, tuned_dict, metadata, bg_data
+    try:
+        best_pipe = joblib.load(MODELS_DIR / "best_pipeline.joblib")
+        tuned_dict = joblib.load(MODELS_DIR / "tuned_pipelines.joblib") if (MODELS_DIR / "tuned_pipelines.joblib").exists() else {}
+        bg_data = joblib.load(MODELS_DIR / "shap_background.joblib") if (MODELS_DIR / "shap_background.joblib").exists() else None
+        smoke_df = pd.DataFrame([get_presets()[0]["features"]])
+        _ = best_pipe.predict_proba(smoke_df)
+        for m in tuned_dict.values():
+            _ = m.predict_proba(smoke_df)
+        if bg_data is None:
+            raise ValueError("Missing SHAP background matrix")
+        return best_pipe, tuned_dict, metadata, bg_data
+    except Exception:
+        return _rebuild_tuned_artifacts()
 
 
 @st.cache_data
