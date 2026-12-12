@@ -21,6 +21,7 @@ from src.database import (
     register_user,
     save_prediction_log,
 )
+from src.intro_preloader import render_intro_preloader
 from src.preprocessing import get_engineered_feature_names, load_spatial_splits
 from src.ui_charts import (
     chart_ablation_study,
@@ -308,6 +309,10 @@ def render_auth_page() -> None:
                 if st.form_submit_button("Register Account", use_container_width=True):
                     ok, msg = register_user(full_name, reg_email, reg_pass, role)
                     st.success(msg) if ok else st.error(msg)
+
+        if st.button("Replay Particle Intro", use_container_width=True, key="replay_intro_btn"):
+            st.session_state["intro_done"] = False
+            st.rerun()
 
 
 def render_kpi_strip(metadata: dict, eval_sum: dict) -> None:
@@ -839,6 +844,11 @@ def render_user_panel(user: dict) -> None:
 def main() -> None:
     init_db()
     inject_clean_styles()
+    if not st.session_state.get("intro_done", False):
+        if render_intro_preloader():
+            st.session_state["intro_done"] = True
+            st.rerun()
+        return
     render_brand_header()
     if "user" not in st.session_state:
         render_auth_page()
