@@ -41,7 +41,7 @@ iframe[srcdoc] {
 }
 div[data-testid="stButton"] {
     position: fixed !important;
-    bottom: 20px !important;
+    bottom: 68px !important;
     right: 22px !important;
     z-index: 999999 !important;
     width: auto !important;
@@ -155,7 +155,7 @@ _PRELOADER_HTML = """<!DOCTYPE html>
     #telemetry-pill {
       left: 16px;
       right: 16px;
-      bottom: 64px;
+      bottom: 118px;
       transform: none;
       max-width: none;
       font-size: 0.76rem;
