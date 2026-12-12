@@ -10,6 +10,7 @@ import shap
 import streamlit as st
 
 from src.agronomy import compute_irrigation_impact, derive_indices_from_bands, simulate_godagari_crops
+from src.cartographic_navigator import render_cartographic_navigator
 from src.data_loader import CLASS_NAMES, FEATURE_COLUMNS, PROJECT_ROOT, load_clean_features
 from src.database import (
     authenticate_user,
@@ -79,16 +80,62 @@ def inject_clean_styles() -> None:
     st.markdown(
         """
         <style>
+        [data-testid="stAppViewContainer"], .stApp {
+            background: linear-gradient(180deg, #eef7f2 0%, #f5fbf7 100%);
+        }
+        [data-testid="stSidebar"] {
+            background: linear-gradient(180deg, #041b12 0%, #072c1d 55%, #052015 100%) !important;
+            border-right: 1px solid rgba(52, 211, 153, 0.25);
+        }
+        [data-testid="stSidebar"] * {
+            color: #ecfdf5 !important;
+        }
+        [data-testid="stSidebar"] code {
+            background: rgba(16, 185, 129, 0.22) !important;
+            color: #6ee7b7 !important;
+            border: 1px solid rgba(52, 211, 153, 0.35);
+            padding: 2px 6px;
+            border-radius: 6px;
+        }
+        [data-testid="stSidebar"] a {
+            color: #6ee7b7 !important;
+        }
+        [data-testid="stSidebar"] img {
+            background: #ffffff;
+            border-radius: 14px;
+            padding: 5px;
+            box-shadow: 0 6px 16px rgba(0, 0, 0, 0.28);
+        }
+        [data-testid="stSidebar"] [data-testid="stMetric"] {
+            background: rgba(16, 185, 129, 0.12);
+            border: 1px solid rgba(52, 211, 153, 0.3);
+            border-radius: 10px;
+            padding: 8px 12px;
+        }
+        [data-testid="stSidebar"] [data-testid="stMetricValue"] {
+            color: #34d399 !important;
+        }
+        [data-testid="stSidebar"] button {
+            background: rgba(16, 185, 129, 0.18) !important;
+            border: 1px solid rgba(52, 211, 153, 0.45) !important;
+            color: #ecfdf5 !important;
+            border-radius: 10px !important;
+        }
+        [data-testid="stSidebar"] button:hover {
+            background: rgba(16, 185, 129, 0.34) !important;
+            border-color: #6ee7b7 !important;
+        }
         .brand-bar {
             display: flex;
             align-items: center;
             gap: 16px;
-            padding: 14px 20px;
-            border-radius: 14px;
-            background: linear-gradient(135deg, #064e3b 0%, #0f172a 100%);
+            padding: 15px 22px;
+            border-radius: 16px;
+            background: linear-gradient(135deg, #022419 0%, #064e3b 58%, #047857 100%);
+            border: 1px solid rgba(52, 211, 153, 0.38);
             color: #f8fafc;
             margin-bottom: 14px;
-            box-shadow: 0 6px 18px rgba(15, 23, 42, 0.14);
+            box-shadow: 0 10px 26px rgba(4, 47, 33, 0.22);
         }
         .brand-logo-box {
             background: #ffffff;
@@ -98,29 +145,63 @@ def inject_clean_styles() -> None:
             align-items: center;
             justify-content: center;
             flex-shrink: 0;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.22);
         }
-        .brand-title { font-size: 1.65rem; font-weight: 700; margin: 0; line-height: 1.2; }
+        .brand-title { font-size: 1.65rem; font-weight: 700; margin: 0; line-height: 1.2; color: #ffffff; }
         .brand-sub { font-size: 0.94rem; color: #a7f3d0; margin: 3px 0 0 0; }
         .pill {
             display: inline-block;
-            background: rgba(16, 185, 129, 0.2);
-            border: 1px solid rgba(52, 211, 153, 0.45);
+            background: rgba(16, 185, 129, 0.22);
+            border: 1px solid rgba(52, 211, 153, 0.5);
             color: #d1fae5;
-            padding: 2px 10px;
+            padding: 3px 11px;
             border-radius: 999px;
             font-size: 0.76rem;
             margin-top: 6px;
         }
         .kpi-card {
-            background: #f8fafc;
-            border: 1px solid #e2e8f0;
-            border-left: 4px solid #059669;
-            border-radius: 10px;
-            padding: 10px 14px;
+            background: linear-gradient(145deg, #ffffff 0%, #f0fdf6 100%);
+            border: 1px solid #a7f3d0;
+            border-left: 4px solid #10b981;
+            border-radius: 12px;
+            padding: 11px 14px;
             margin-bottom: 12px;
+            box-shadow: 0 4px 14px rgba(6, 78, 59, 0.06);
         }
-        .kpi-label { font-size: 0.78rem; color: #475569; margin: 0; font-weight: 600; }
-        .kpi-val { font-size: 1.32rem; color: #0f172a; margin: 2px 0 0 0; font-weight: 700; }
+        .kpi-label { font-size: 0.78rem; color: #065f46; margin: 0; font-weight: 600; }
+        .kpi-val { font-size: 1.32rem; color: #022c22; margin: 2px 0 0 0; font-weight: 700; }
+        [data-baseweb="tab-list"] {
+            background: #dff3e8;
+            padding: 5px 6px;
+            border-radius: 12px;
+            border: 1px solid #a7f3d0;
+            gap: 4px;
+        }
+        [data-baseweb="tab"] {
+            border-radius: 9px !important;
+            padding: 6px 12px !important;
+            color: #064e3b !important;
+            font-weight: 600 !important;
+        }
+        [data-baseweb="tab"][aria-selected="true"] {
+            background: linear-gradient(135deg, #047857 0%, #10b981 100%) !important;
+            color: #ffffff !important;
+            box-shadow: 0 3px 10px rgba(5, 150, 105, 0.3) !important;
+        }
+        [data-testid="stMainBlockContainer"] [data-testid="stMetric"] {
+            background: #ffffff;
+            border: 1px solid #bbf7d0;
+            border-radius: 10px;
+            padding: 10px 12px;
+            box-shadow: 0 2px 8px rgba(6, 78, 59, 0.05);
+        }
+        [data-testid="stPlotlyChart"] {
+            background: #ffffff;
+            border: 1px solid #bbf7d0;
+            border-radius: 12px;
+            padding: 6px 8px;
+            box-shadow: 0 3px 12px rgba(6, 78, 59, 0.05);
+        }
         </style>
         """,
         unsafe_allow_html=True,
@@ -497,7 +578,11 @@ def render_comparator_tab(best_pipe, tuned_dict: dict, bg_data, presets: list[di
 
 
 def render_map_and_batch_tab(best_pipe, bg_data) -> None:
-    st.subheader("Interactive Godagari Spatial Map & Batch Field CSV Analyzer")
+    st.subheader("Space-to-Field Cartographic Navigator & Godagari Holdout Map")
+    render_cartographic_navigator()
+
+    st.divider()
+    st.markdown("### Holdout Spatial Classification Map & Mixed-Boundary Error Inspector")
     map_path = REPORTS_DIR / "holdout_predictions_map.csv"
     X_test, y_test = load_holdout_eval_data()
 
@@ -521,7 +606,7 @@ def render_map_and_batch_tab(best_pipe, bg_data) -> None:
             ["Predicted Class", "True Ground Truth", "Error Hotspots (Pure vs Mixed)"],
             horizontal=True,
         )
-        basemap_style = ctrl_2.selectbox("Geographic Basemap Tiles:", ["carto-positron", "open-street-map"])
+        basemap_style = ctrl_2.selectbox("Geographic Basemap Tiles:", ["carto-positron", "carto-darkmatter", "open-street-map"])
 
         err_df = map_df[~map_df["correct"]].copy()
         mixed_only = err_df[~err_df["is_pure"].astype(bool)]
