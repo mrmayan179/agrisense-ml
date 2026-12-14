@@ -28,6 +28,7 @@ from src.ui_charts import (
     chart_ablation_study,
     chart_batch_distribution,
     chart_batch_pie,
+    chart_class_probabilities,
     chart_confusion_matrix_interactive,
     chart_godagari_crop_water,
     chart_live_shap_bars,
@@ -36,6 +37,7 @@ from src.ui_charts import (
     chart_multiclass_roc,
     chart_per_class_metrics,
     chart_spatial_holdout_map,
+    chart_spectral_signature,
     chart_tuning_before_after,
 )
 
@@ -201,6 +203,275 @@ def inject_clean_styles() -> None:
             border-radius: 12px;
             padding: 6px 8px;
             box-shadow: 0 3px 12px rgba(6, 78, 59, 0.05);
+        }
+        .viva-flow {
+            display: grid;
+            grid-template-columns: repeat(4, minmax(0, 1fr));
+            gap: 8px;
+            margin: 6px 0 12px 0;
+        }
+        .viva-step {
+            background: #e3f5eb;
+            border: 1px solid #a7f3d0;
+            border-radius: 10px;
+            padding: 7px 10px;
+            font-size: 0.77rem;
+            color: #064e3b;
+            font-weight: 600;
+            display: flex;
+            align-items: center;
+            gap: 7px;
+        }
+        .viva-num {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            width: 20px;
+            height: 20px;
+            border-radius: 999px;
+            background: #059669;
+            color: #ffffff;
+            font-size: 0.72rem;
+            font-weight: 700;
+            flex-shrink: 0;
+        }
+        .index-chip-grid {
+            display: grid;
+            grid-template-columns: repeat(4, minmax(0, 1fr));
+            gap: 7px;
+            margin: 8px 0 10px 0;
+        }
+        .index-chip {
+            background: linear-gradient(145deg, #05261a 0%, #093a27 100%);
+            border: 1px solid rgba(52, 211, 153, 0.35);
+            border-radius: 10px;
+            padding: 7px 8px;
+            text-align: center;
+        }
+        .index-chip-lbl {
+            font-size: 0.67rem;
+            color: #a7f3d0;
+            font-weight: 600;
+            letter-spacing: 0.04em;
+            text-transform: uppercase;
+        }
+        .index-chip-val {
+            font-size: 0.98rem;
+            color: #ffffff;
+            font-weight: 700;
+            font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+            margin-top: 1px;
+        }
+        .verdict-card {
+            background: linear-gradient(135deg, #032116 0%, #064e3b 60%, #047857 100%);
+            border: 1px solid rgba(52, 211, 153, 0.45);
+            border-radius: 14px;
+            padding: 15px 18px;
+            color: #ecfdf5;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 12px;
+            box-shadow: 0 10px 24px rgba(4, 47, 33, 0.22);
+            margin-bottom: 10px;
+            flex-wrap: wrap;
+        }
+        .verdict-eyebrow {
+            font-size: 0.7rem;
+            letter-spacing: 0.07em;
+            text-transform: uppercase;
+            color: #6ee7b7;
+            font-weight: 700;
+            margin: 0;
+        }
+        .verdict-title {
+            font-size: 1.55rem;
+            font-weight: 800;
+            color: #ffffff;
+            margin: 2px 0 0 0;
+            line-height: 1.15;
+        }
+        .verdict-sub {
+            font-size: 0.78rem;
+            color: #d1fae5;
+            margin: 3px 0 0 0;
+        }
+        .verdict-right {
+            text-align: right;
+        }
+        .verdict-conf {
+            font-size: 1.85rem;
+            font-weight: 800;
+            color: #34d399;
+            font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+            line-height: 1.05;
+        }
+        .verdict-badge {
+            display: inline-block;
+            margin-top: 4px;
+            padding: 2px 9px;
+            border-radius: 999px;
+            font-size: 0.7rem;
+            font-weight: 700;
+            background: rgba(52, 211, 153, 0.2);
+            border: 1px solid rgba(110, 231, 183, 0.5);
+            color: #ecfdf5;
+        }
+        .verdict-badge.warn {
+            background: rgba(245, 158, 11, 0.25);
+            border-color: rgba(251, 191, 36, 0.65);
+            color: #fef3c7;
+        }
+        .consensus-head {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            flex-wrap: wrap;
+            gap: 8px;
+            margin: 12px 0 8px 0;
+        }
+        .consensus-title {
+            font-size: 0.96rem;
+            font-weight: 700;
+            color: #062317;
+            margin: 0;
+        }
+        .consensus-pill {
+            padding: 3px 10px;
+            border-radius: 999px;
+            font-size: 0.72rem;
+            font-weight: 700;
+            background: #d1fae5;
+            color: #065f46;
+            border: 1px solid #34d399;
+        }
+        .consensus-pill.split {
+            background: #fef3c7;
+            color: #92400e;
+            border-color: #f59e0b;
+        }
+        .consensus-grid {
+            display: grid;
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+            gap: 9px;
+            margin-bottom: 12px;
+        }
+        .consensus-card {
+            background: linear-gradient(155deg, #ffffff 0%, #f1fbf5 100%);
+            border: 1px solid #a7f3d0;
+            border-radius: 12px;
+            padding: 10px 12px;
+            box-shadow: 0 3px 10px rgba(6, 78, 59, 0.05);
+        }
+        .consensus-card.dissent {
+            background: #fffbeb;
+            border-color: #fcd34d;
+        }
+        .consensus-top {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 6px;
+        }
+        .consensus-model {
+            font-size: 0.85rem;
+            font-weight: 700;
+            color: #062317;
+        }
+        .consensus-fam {
+            font-size: 0.7rem;
+            color: #047857;
+            font-weight: 600;
+            margin-bottom: 6px;
+        }
+        .vote-badge {
+            font-size: 0.68rem;
+            font-weight: 700;
+            padding: 2px 7px;
+            border-radius: 999px;
+            background: #dcfce7;
+            color: #065f46;
+            border: 1px solid #6ee7b7;
+            white-space: nowrap;
+        }
+        .vote-badge.dissent {
+            background: #fef3c7;
+            color: #92400e;
+            border-color: #fbbf24;
+        }
+        .consensus-bar-track {
+            width: 100%;
+            height: 7px;
+            border-radius: 999px;
+            background: #d1fae5;
+            overflow: hidden;
+            margin: 6px 0 4px 0;
+        }
+        .consensus-bar-fill {
+            height: 100%;
+            border-radius: 999px;
+            background: linear-gradient(90deg, #059669 0%, #34d399 100%);
+        }
+        .consensus-bar-fill.dissent {
+            background: linear-gradient(90deg, #d97706 0%, #fbbf24 100%);
+        }
+        .consensus-meta {
+            display: flex;
+            justify-content: space-between;
+            font-size: 0.72rem;
+            color: #065f46;
+            font-weight: 600;
+        }
+        .fao-card {
+            background: linear-gradient(145deg, #042015 0%, #073524 100%);
+            border: 1px solid rgba(52, 211, 153, 0.35);
+            border-radius: 13px;
+            padding: 13px 15px;
+            color: #ecfdf5;
+            margin-top: 8px;
+        }
+        .fao-eyebrow {
+            font-size: 0.7rem;
+            text-transform: uppercase;
+            letter-spacing: 0.06em;
+            color: #6ee7b7;
+            font-weight: 700;
+            margin: 0 0 6px 0;
+        }
+        .fao-metrics {
+            display: grid;
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+            gap: 10px;
+            margin-bottom: 8px;
+        }
+        .fao-tile {
+            background: rgba(16, 185, 129, 0.14);
+            border: 1px solid rgba(52, 211, 153, 0.3);
+            border-radius: 10px;
+            padding: 8px 11px;
+        }
+        .fao-tile-lbl {
+            font-size: 0.69rem;
+            color: #a7f3d0;
+            font-weight: 600;
+        }
+        .fao-tile-val {
+            font-size: 1.15rem;
+            color: #ffffff;
+            font-weight: 800;
+            font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+            margin-top: 2px;
+        }
+        .fao-rec {
+            font-size: 0.79rem;
+            color: #d1fae5;
+            line-height: 1.4;
+            margin: 0;
+        }
+        @media (max-width: 900px) {
+            .viva-flow, .consensus-grid, .index-chip-grid, .fao-metrics {
+                grid-template-columns: 1fr 1fr;
+            }
         }
         </style>
         """,
@@ -411,8 +682,27 @@ def render_kpi_strip(metadata: dict, eval_sum: dict) -> None:
         )
 
 
+CLASS_META = {
+    "Cropland": ("🌾", "Active Irrigated Cropland · FAO-56 Priority"),
+    "Tree_Cover": ("🥭", "Perennial Orchard / Canopy · Low Pumping Demand"),
+    "Permanent_Water": ("💧", "Surface Water Body · Padma / Beel Reserve"),
+    "Built_Up": ("🏘️", "Rural Homestead / Impervious Settlement"),
+}
+
+
 def render_predictor_tab(user: dict, best_pipe, tuned_dict: dict, bg_data, presets: list[dict]) -> None:
     st.subheader("Live Predictor, 4-Family Consensus & Godagari Crop Simulator")
+    st.markdown(
+        """
+        <div class="viva-flow">
+            <div class="viva-step"><span class="viva-num">1</span>Pick Field Preset</div>
+            <div class="viva-step"><span class="viva-num">2</span>Tune Sentinel-2 Bands</div>
+            <div class="viva-step"><span class="viva-num">3</span>Verify 4-Family Vote &amp; SHAP</div>
+            <div class="viva-step"><span class="viva-num">4</span>Check Water Savings</div>
+        </div>
+        """,
+        unsafe_allow_html=True,
+    )
 
     if "active_preset" not in st.session_state:
         st.session_state["active_preset"] = presets[0]["name"]
@@ -430,41 +720,49 @@ def render_predictor_tab(user: dict, best_pipe, tuned_dict: dict, bg_data, prese
     defaults = preset["features"]
     slug = selected_name.split()[0].lower()
 
-    col_in, col_out = st.columns([1.02, 1.28])
+    col_in, col_out = st.columns([1.0, 1.28])
 
     with col_in:
         st.info(f"**Active Scenario:** {selected_name}  \n_{preset['crop_context']}_")
         auto_sync = st.checkbox(
-            "Physics Auto-Sync (compute indices from Sentinel-2 bands)",
+            "Physics Auto-Sync (derive indices from Sentinel-2 bands)",
             value=True,
-            help="Automatically derives NDVI, NDWI, NDMI, EVI, NDBI, BSI, and MNDWI from B02-B11.",
+            help="Automatically computes NDVI, NDWI, NDMI, EVI, NDBI, BSI, and MNDWI from B02–B11.",
         )
 
         with st.form("prediction_form"):
             in_t1, in_t2, in_t3 = st.tabs(["1. Bands", "2. Indices", "3. Seasonal & Plot"])
             with in_t1:
-                b02 = st.slider("Blue (B02)", 0.05, 0.45, float(defaults["Blue_B02"]), 0.005, key=f"{slug}_b02")
-                b03 = st.slider("Green (B03)", 0.05, 0.45, float(defaults["Green_B03"]), 0.005, key=f"{slug}_b03")
-                b04 = st.slider("Red (B04)", 0.05, 0.45, float(defaults["Red_B04"]), 0.005, key=f"{slug}_b04")
-                b08 = st.slider("NIR (B08)", 0.05, 0.65, float(defaults["NIR_B08"]), 0.005, key=f"{slug}_b08")
+                r1c1, r1c2 = st.columns(2)
+                b02 = r1c1.slider("Blue (B02)", 0.05, 0.45, float(defaults["Blue_B02"]), 0.005, key=f"{slug}_b02")
+                b03 = r1c2.slider("Green (B03)", 0.05, 0.45, float(defaults["Green_B03"]), 0.005, key=f"{slug}_b03")
+                r2c1, r2c2 = st.columns(2)
+                b04 = r2c1.slider("Red (B04)", 0.05, 0.45, float(defaults["Red_B04"]), 0.005, key=f"{slug}_b04")
+                b08 = r2c2.slider("NIR (B08)", 0.05, 0.65, float(defaults["NIR_B08"]), 0.005, key=f"{slug}_b08")
                 b11 = st.slider("SWIR-1 (B11)", 0.05, 0.65, float(defaults["SWIR1_B11"]), 0.005, key=f"{slug}_b11")
 
             with in_t2:
                 st.caption("Active when Physics Auto-Sync is unchecked:")
-                ndvi = st.slider("NDVI (Rabi)", -0.5, 0.9, float(defaults["NDVI_Rabi"]), 0.01, key=f"{slug}_ndvi")
-                ndwi = st.slider("NDWI (McFeeters)", -0.7, 0.7, float(defaults["NDWI_McFeeters"]), 0.01, key=f"{slug}_ndwi")
-                ndmi = st.slider("NDMI (Moisture)", -0.5, 0.6, float(defaults["NDMI_Moisture"]), 0.01, key=f"{slug}_ndmi")
-                evi = st.slider("EVI (Rabi)", -0.4, 0.9, float(defaults["EVI_Rabi"]), 0.01, key=f"{slug}_evi")
-                ndbi = st.slider("NDBI (Built-Up)", -0.6, 0.6, float(defaults["NDBI_Rabi"]), 0.01, key=f"{slug}_ndbi")
-                bsi = st.slider("BSI (Bare Soil)", -0.5, 0.5, float(defaults["BSI_Rabi"]), 0.01, key=f"{slug}_bsi")
+                i1c1, i1c2 = st.columns(2)
+                ndvi = i1c1.slider("NDVI (Rabi)", -0.5, 0.9, float(defaults["NDVI_Rabi"]), 0.01, key=f"{slug}_ndvi")
+                ndwi = i1c2.slider("NDWI (McFeeters)", -0.7, 0.7, float(defaults["NDWI_McFeeters"]), 0.01, key=f"{slug}_ndwi")
+                i2c1, i2c2 = st.columns(2)
+                ndmi = i2c1.slider("NDMI (Moisture)", -0.5, 0.6, float(defaults["NDMI_Moisture"]), 0.01, key=f"{slug}_ndmi")
+                evi = i2c2.slider("EVI (Rabi)", -0.4, 0.9, float(defaults["EVI_Rabi"]), 0.01, key=f"{slug}_evi")
+                i3c1, i3c2 = st.columns(2)
+                ndbi = i3c1.slider("NDBI (Built-Up)", -0.6, 0.6, float(defaults["NDBI_Rabi"]), 0.01, key=f"{slug}_ndbi")
+                bsi = i3c2.slider("BSI (Bare Soil)", -0.5, 0.5, float(defaults["BSI_Rabi"]), 0.01, key=f"{slug}_bsi")
 
             with in_t3:
-                delta_ndvi = st.slider("Delta NDVI (Kharif - Rabi)", -0.6, 0.6, float(defaults["Delta_NDVI_Kharif_Rabi"]), 0.01, key=f"{slug}_dndvi")
-                ndvi_min = st.slider("NDVI Seasonal Min", -0.5, 0.6, float(defaults["NDVI_Seasonal_Min"]), 0.01, key=f"{slug}_nmin")
-                ndvi_max = st.slider("NDVI Seasonal Max", -0.2, 0.9, float(defaults["NDVI_Seasonal_Max"]), 0.01, key=f"{slug}_nmax")
-                ndvi_amp = st.slider("NDVI Seasonal Amplitude", 0.0, 0.9, float(defaults["NDVI_Seasonal_Amplitude"]), 0.01, key=f"{slug}_namp")
-                ndvi_std = st.slider("NDVI Seasonal Std", 0.0, 0.35, float(defaults["NDVI_Seasonal_Std"]), 0.005, key=f"{slug}_nstd")
-                ndmi_mean = st.slider("NDMI Seasonal Mean", -0.4, 0.5, float(defaults["NDMI_Seasonal_Mean"]), 0.01, key=f"{slug}_ndmean")
+                s1c1, s1c2 = st.columns(2)
+                delta_ndvi = s1c1.slider("Delta NDVI (Kh−Ra)", -0.6, 0.6, float(defaults["Delta_NDVI_Kharif_Rabi"]), 0.01, key=f"{slug}_dndvi")
+                ndvi_min = s1c2.slider("NDVI Seasonal Min", -0.5, 0.6, float(defaults["NDVI_Seasonal_Min"]), 0.01, key=f"{slug}_nmin")
+                s2c1, s2c2 = st.columns(2)
+                ndvi_max = s2c1.slider("NDVI Seasonal Max", -0.2, 0.9, float(defaults["NDVI_Seasonal_Max"]), 0.01, key=f"{slug}_nmax")
+                ndvi_amp = s2c2.slider("NDVI Amplitude", 0.0, 0.9, float(defaults["NDVI_Seasonal_Amplitude"]), 0.01, key=f"{slug}_namp")
+                s3c1, s3c2 = st.columns(2)
+                ndvi_std = s3c1.slider("NDVI Seasonal Std", 0.0, 0.35, float(defaults["NDVI_Seasonal_Std"]), 0.005, key=f"{slug}_nstd")
+                ndmi_mean = s3c2.slider("NDMI Seasonal Mean", -0.4, 0.5, float(defaults["NDMI_Seasonal_Mean"]), 0.01, key=f"{slug}_ndmean")
 
                 p_c1, p_c2 = st.columns(2)
                 plot_area_ha = p_c1.number_input("Plot Area (ha)", 0.1, 500.0, 2.4, 0.2, key=f"{slug}_area")
@@ -492,6 +790,20 @@ def render_predictor_tab(user: dict, best_pipe, tuned_dict: dict, bg_data, prese
                 "EVI_Rabi": evi, "NDBI_Rabi": ndbi, "BSI_Rabi": bsi,
             })
 
+        mode_tag = "Derived" if auto_sync else "Manual"
+        st.caption(f"Live Spectral Indices ({mode_tag} Physics):")
+        st.markdown(
+            f"""
+            <div class="index-chip-grid">
+                <div class="index-chip"><div class="index-chip-lbl">NDVI</div><div class="index-chip-val">{row_values['NDVI_Rabi']:+.2f}</div></div>
+                <div class="index-chip"><div class="index-chip-lbl">NDWI</div><div class="index-chip-val">{row_values['NDWI_McFeeters']:+.2f}</div></div>
+                <div class="index-chip"><div class="index-chip-lbl">NDMI</div><div class="index-chip-val">{row_values['NDMI_Moisture']:+.2f}</div></div>
+                <div class="index-chip"><div class="index-chip-lbl">NDBI</div><div class="index-chip-val">{row_values['NDBI_Rabi']:+.2f}</div></div>
+            </div>
+            """,
+            unsafe_allow_html=True,
+        )
+
     input_df = pd.DataFrame([[row_values[c] for c in FEATURE_COLUMNS]], columns=FEATURE_COLUMNS)
     pred_idx = int(best_pipe.predict(input_df)[0])
     probs = best_pipe.predict_proba(input_df)[0]
@@ -499,31 +811,92 @@ def render_predictor_tab(user: dict, best_pipe, tuned_dict: dict, bg_data, prese
     conf_pct = float(probs[pred_idx] * 100)
     prob_dict = {CLASS_NAMES[i]: round(float(probs[i] * 100), 2) for i in range(4)}
 
+    with col_in:
+        st.plotly_chart(chart_spectral_signature(b02, b03, b04, b08, b11, pred_label), use_container_width=True)
+
     if run_btn:
         save_prediction_log(user["id"], selected_name, pred_label, conf_pct, prob_dict, row_values)
         st.toast("Prediction logged to SQLite history!")
 
+    impact = compute_irrigation_impact(pred_label, plot_area_ha, crop_sys)
+
     with col_out:
-        st.success(f"**Primary Prediction:** `{pred_label}` ({conf_pct:.1f}% confidence)")
+        icon_sym, class_desc = CLASS_META.get(pred_label, ("🌱", "Classified Godagari Land Cover"))
+        if conf_pct >= 85.0:
+            cert_lbl, cert_cls = "High Certainty", ""
+        elif conf_pct >= 65.0:
+            cert_lbl, cert_cls = "Moderate Certainty", ""
+        else:
+            cert_lbl, cert_cls = "Low Certainty · Verify", "warn"
+
+        st.markdown(
+            f"""
+            <div class="verdict-card">
+                <div>
+                    <p class="verdict-eyebrow">Primary Tuned Pipeline Verdict</p>
+                    <p class="verdict-title">{icon_sym} {pred_label}</p>
+                    <p class="verdict-sub">{class_desc}</p>
+                </div>
+                <div class="verdict-right">
+                    <div class="verdict-conf">{conf_pct:.1f}%</div>
+                    <span class="verdict-badge {cert_cls}">{cert_lbl}</span>
+                </div>
+            </div>
+            """,
+            unsafe_allow_html=True,
+        )
         if conf_pct < 65.0:
             st.warning("Low-confidence boundary signature detected; manual field verification recommended.")
+
+        st.plotly_chart(chart_class_probabilities(prob_dict, pred_label), use_container_width=True)
+
+        if tuned_dict:
+            cons_df, agree = run_consensus_votes(tuned_dict, input_df, pred_label)
+            total_fam = len(cons_df)
+            pill_lbl = f"{agree}/{total_fam} Unanimous Consensus" if agree == total_fam else f"{agree}/{total_fam} Majority Agreement"
+            pill_cls = "" if agree == total_fam else "split"
+            cards_html = []
+            for _, row in cons_df.iterrows():
+                matched = row["Vote"] == pred_label
+                d_cls = "" if matched else "dissent"
+                v_txt = "✓ Agree" if matched else "⚠ Dissent"
+                conf_w = max(4.0, min(100.0, float(row["Confidence (%)"])))
+                cards_html.append(
+                    f'<div class="consensus-card {d_cls}">'
+                    f'<div class="consensus-top"><span class="consensus-model">{row["Model"]}</span>'
+                    f'<span class="vote-badge {d_cls}">{v_txt}</span></div>'
+                    f'<div class="consensus-fam">{row["Family"]}</div>'
+                    f'<div class="consensus-bar-track"><div class="consensus-bar-fill {d_cls}" style="width:{conf_w:.1f}%;"></div></div>'
+                    f'<div class="consensus-meta"><span>Vote: {row["Vote"]}</span><span>{row["Confidence (%)"]:.1f}%</span></div>'
+                    f'</div>'
+                )
+            st.markdown(
+                f'<div class="consensus-head"><p class="consensus-title">Live 4-Family Model Consensus</p>'
+                f'<span class="consensus-pill {pill_cls}">{pill_lbl}</span></div>'
+                f'<div class="consensus-grid">{"".join(cards_html)}</div>',
+                unsafe_allow_html=True,
+            )
 
         shap_df = explain_single_prediction(best_pipe, bg_data, input_df, pred_idx)
         st.plotly_chart(chart_live_shap_bars(shap_df, pred_label), use_container_width=True)
         st.info(summarize_shap_plain_english(shap_df, pred_label))
 
-        if tuned_dict:
-            cons_df, agree = run_consensus_votes(tuned_dict, input_df, pred_label)
-            st.markdown(f"**Live 4-Family Model Consensus ({agree}/{len(cons_df)} agree)**")
-            st.dataframe(cons_df, use_container_width=True, hide_index=True)
-
-        impact = compute_irrigation_impact(pred_label, plot_area_ha, crop_sys)
-        st.markdown("**FAO-56 Barind Irrigation Advisor**")
         if impact["is_cropland"]:
-            m1, m2 = st.columns(2)
-            m1.metric("Seasonal Net Irrigation", f"{impact['total_water_m3']:,.0f} m³")
-            m2.metric("Groundwater Savings Potential", f"{impact['potential_savings_m3']:,.0f} m³ ({impact['savings_pct']}%)")
-        st.caption(impact["recommendation"])
+            fao_metrics_html = (
+                f'<div class="fao-metrics">'
+                f'<div class="fao-tile"><div class="fao-tile-lbl">Seasonal Net Irrigation ({plot_area_ha:.1f} ha)</div>'
+                f'<div class="fao-tile-val">{impact["total_water_m3"]:,.0f} m³</div></div>'
+                f'<div class="fao-tile"><div class="fao-tile-lbl">Groundwater Savings Potential</div>'
+                f'<div class="fao-tile-val">{impact["potential_savings_m3"]:,.0f} m³ ({impact["savings_pct"]}%)</div></div>'
+                f'</div>'
+            )
+        else:
+            fao_metrics_html = ""
+        st.markdown(
+            f'<div class="fao-card"><p class="fao-eyebrow">FAO-56 Barind Irrigation Advisor</p>'
+            f'{fao_metrics_html}<p class="fao-rec">{impact["recommendation"]}</p></div>',
+            unsafe_allow_html=True,
+        )
 
     with st.expander("Godagari 5-Crop What-If & Pumping Cost Simulator (BARC + FAO-56 Data)", expanded=False):
         crop_df = simulate_godagari_crops(plot_area_ha, pump_cost)

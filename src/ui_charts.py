@@ -260,23 +260,118 @@ def chart_spatial_holdout_map(
 
 def chart_live_shap_bars(shap_df: pd.DataFrame, pred_label: str) -> go.Figure:
     """Interactive horizontal bar chart for live single-prediction SHAP explanations."""
-    colors = ["#059669" if val >= 0 else "#dc2626" for val in shap_df["SHAP Impact"]]
+    vals = shap_df["SHAP Impact"].astype(float)
+    colors = ["#10b981" if v >= 0 else "#ef4444" for v in vals]
+    min_v = float(vals.min())
+    max_v = float(vals.max())
+    pad_left = min(min_v * 1.32, -0.008) if min_v < 0 else -0.004
+    pad_right = max(max_v * 1.32, 0.025) if max_v > 0 else 0.01
+
     fig = go.Figure(
         go.Bar(
-            x=shap_df["SHAP Impact"],
+            x=vals,
             y=shap_df["Feature"],
             orientation="h",
-            marker_color=colors,
-            text=shap_df["SHAP Impact"].map(lambda v: f"{v:+.3f}"),
+            marker=dict(color=colors, line=dict(color="rgba(6, 78, 59, 0.15)", width=0.8)),
+            text=vals.map(lambda v: f"{v:+.3f}"),
             textposition="outside",
+            cliponaxis=False,
+            hovertemplate="<b>%{y}</b><br>SHAP Impact: %{x:+.4f}<extra></extra>",
         )
     )
-    fig.add_vline(x=0, line_width=1, line_color="#475569")
+    fig.add_vline(x=0, line_width=1.2, line_color="#065f46")
     fig.update_layout(
-        title=f"Local SHAP Feature Impact -> {pred_label}",
-        xaxis_title="SHAP Value (Positive supports predicted class)",
-        height=380,
-        margin=dict(l=10, r=40, t=40, b=20),
+        title=dict(text=f"Local SHAP Feature Impact → {pred_label}", font=dict(size=14, color="#062317")),
+        xaxis=dict(
+            title="SHAP Value (Green supports · Red pulls away)",
+            range=[pad_left, pad_right],
+            gridcolor="#e2f2e9",
+            zeroline=False,
+        ),
+        yaxis=dict(tickfont=dict(size=11, color="#064e3b")),
+        plot_bgcolor="#ffffff",
+        paper_bgcolor="#ffffff",
+        height=325,
+        margin=dict(l=12, r=56, t=42, b=34),
+    )
+    return fig
+
+
+def chart_class_probabilities(prob_dict: dict[str, float], pred_label: str) -> go.Figure:
+    """Compact horizontal bar chart showing probabilities across all 4 land-cover classes."""
+    ordered = sorted(prob_dict.items(), key=lambda kv: kv[1])
+    classes = [k for k, _ in ordered]
+    scores = [float(v) for _, v in ordered]
+    bar_colors = [
+        CLASS_COLORS.get(c, "#10b981") if c == pred_label else "#94a3b8"
+        for c in classes
+    ]
+    fig = go.Figure(
+        go.Bar(
+            x=scores,
+            y=classes,
+            orientation="h",
+            marker=dict(color=bar_colors),
+            text=[f"{v:.1f}%" for v in scores],
+            textposition="outside",
+            cliponaxis=False,
+            hovertemplate="<b>%{y}</b><br>Probability: %{x:.2f}%<extra></extra>",
+        )
+    )
+    fig.update_layout(
+        title=dict(text="4-Class Probability Breakdown (%)", font=dict(size=13, color="#062317")),
+        xaxis=dict(range=[0, 118], showgrid=True, gridcolor="#e2f2e9", ticksuffix="%"),
+        yaxis=dict(tickfont=dict(size=11, color="#064e3b")),
+        plot_bgcolor="#ffffff",
+        paper_bgcolor="#ffffff",
+        height=205,
+        margin=dict(l=10, r=42, t=34, b=22),
+    )
+    return fig
+
+
+def chart_spectral_signature(
+    b02: float,
+    b03: float,
+    b04: float,
+    b08: float,
+    b11: float,
+    pred_label: str,
+) -> go.Figure:
+    """Interactive Sentinel-2 multispectral reflectance curve (B02 to B11)."""
+    bands = ["B02 Blue\n(490nm)", "B03 Green\n(560nm)", "B04 Red\n(665nm)", "B08 NIR\n(842nm)", "B11 SWIR-1\n(1610nm)"]
+    vals = [float(b02), float(b03), float(b04), float(b08), float(b11)]
+    line_hex = CLASS_COLORS.get(pred_label, "#059669")
+    fill_rgba = {
+        "Cropland": "rgba(5, 150, 105, 0.16)",
+        "Tree_Cover": "rgba(13, 148, 136, 0.16)",
+        "Permanent_Water": "rgba(37, 99, 235, 0.15)",
+        "Built_Up": "rgba(217, 119, 6, 0.16)",
+    }.get(pred_label, "rgba(16, 185, 129, 0.16)")
+
+    fig = go.Figure(
+        go.Scatter(
+            x=bands,
+            y=vals,
+            mode="lines+markers+text",
+            line=dict(color=line_hex, width=3, shape="spline"),
+            marker=dict(size=9, color="#ffffff", line=dict(color=line_hex, width=2.5)),
+            text=[f"{v:.2f}" for v in vals],
+            textposition="top center",
+            textfont=dict(size=10, color="#064e3b"),
+            fill="tozeroy",
+            fillcolor=fill_rgba,
+            hovertemplate="<b>%{x}</b><br>Reflectance: %{y:.3f}<extra></extra>",
+        )
+    )
+    fig.update_layout(
+        title=dict(text="Sentinel-2 Spectral Reflectance Fingerprint", font=dict(size=13, color="#062317")),
+        yaxis=dict(title="Reflectance", range=[0, max(0.72, max(vals) * 1.24)], gridcolor="#e2f2e9"),
+        xaxis=dict(tickfont=dict(size=10, color="#064e3b")),
+        plot_bgcolor="#ffffff",
+        paper_bgcolor="#ffffff",
+        height=245,
+        margin=dict(l=12, r=16, t=36, b=28),
     )
     return fig
 
