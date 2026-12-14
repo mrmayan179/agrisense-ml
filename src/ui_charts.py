@@ -281,18 +281,18 @@ def chart_live_shap_bars(shap_df: pd.DataFrame, pred_label: str) -> go.Figure:
     )
     fig.add_vline(x=0, line_width=1.2, line_color="#065f46")
     fig.update_layout(
-        title=dict(text=f"Local SHAP Feature Impact → {pred_label}", font=dict(size=14, color="#062317")),
+        title=dict(text=f"SHAP Impact → {pred_label}", font=dict(size=13.5, color="#062317")),
         xaxis=dict(
-            title="SHAP Value (Green supports · Red pulls away)",
+            title="SHAP (+ supports · − opposes)",
             range=[pad_left, pad_right],
             gridcolor="#e2f2e9",
             zeroline=False,
         ),
-        yaxis=dict(tickfont=dict(size=11, color="#064e3b")),
+        yaxis=dict(tickfont=dict(size=10.5, color="#064e3b"), automargin=True),
         plot_bgcolor="#ffffff",
         paper_bgcolor="#ffffff",
-        height=325,
-        margin=dict(l=12, r=56, t=42, b=34),
+        height=330,
+        margin=dict(l=8, r=52, t=42, b=36),
     )
     return fig
 
@@ -319,13 +319,13 @@ def chart_class_probabilities(prob_dict: dict[str, float], pred_label: str) -> g
         )
     )
     fig.update_layout(
-        title=dict(text="4-Class Probability Breakdown (%)", font=dict(size=13, color="#062317")),
-        xaxis=dict(range=[0, 118], showgrid=True, gridcolor="#e2f2e9", ticksuffix="%"),
-        yaxis=dict(tickfont=dict(size=11, color="#064e3b")),
+        title=dict(text="Class Probabilities (%)", font=dict(size=13, color="#062317")),
+        xaxis=dict(range=[0, 124], showgrid=True, gridcolor="#e2f2e9", ticksuffix="%"),
+        yaxis=dict(tickfont=dict(size=10.5, color="#064e3b"), automargin=True),
         plot_bgcolor="#ffffff",
         paper_bgcolor="#ffffff",
         height=205,
-        margin=dict(l=10, r=42, t=34, b=22),
+        margin=dict(l=8, r=42, t=34, b=24),
     )
     return fig
 
@@ -339,7 +339,7 @@ def chart_spectral_signature(
     pred_label: str,
 ) -> go.Figure:
     """Interactive Sentinel-2 multispectral reflectance curve (B02 to B11)."""
-    bands = ["B02 Blue\n(490nm)", "B03 Green\n(560nm)", "B04 Red\n(665nm)", "B08 NIR\n(842nm)", "B11 SWIR-1\n(1610nm)"]
+    bands = ["B02\nBlue", "B03\nGreen", "B04\nRed", "B08\nNIR", "B11\nSWIR-1"]
     vals = [float(b02), float(b03), float(b04), float(b08), float(b11)]
     line_hex = CLASS_COLORS.get(pred_label, "#059669")
     fill_rgba = {
@@ -358,6 +358,7 @@ def chart_spectral_signature(
             marker=dict(size=9, color="#ffffff", line=dict(color=line_hex, width=2.5)),
             text=[f"{v:.2f}" for v in vals],
             textposition="top center",
+            cliponaxis=False,
             textfont=dict(size=10, color="#064e3b"),
             fill="tozeroy",
             fillcolor=fill_rgba,
@@ -365,13 +366,13 @@ def chart_spectral_signature(
         )
     )
     fig.update_layout(
-        title=dict(text="Sentinel-2 Spectral Reflectance Fingerprint", font=dict(size=13, color="#062317")),
-        yaxis=dict(title="Reflectance", range=[0, max(0.72, max(vals) * 1.24)], gridcolor="#e2f2e9"),
-        xaxis=dict(tickfont=dict(size=10, color="#064e3b")),
+        title=dict(text="Sentinel-2 Band Curve", font=dict(size=13, color="#062317")),
+        yaxis=dict(title="Reflectance", range=[0, max(0.72, max(vals) * 1.24)], gridcolor="#e2f2e9", automargin=True),
+        xaxis=dict(tickfont=dict(size=10, color="#064e3b"), automargin=True),
         plot_bgcolor="#ffffff",
         paper_bgcolor="#ffffff",
         height=245,
-        margin=dict(l=12, r=16, t=36, b=28),
+        margin=dict(l=28, r=28, t=38, b=34),
     )
     return fig
 

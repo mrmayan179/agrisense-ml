@@ -174,7 +174,7 @@ def inject_clean_styles() -> None:
             margin-bottom: 12px;
             box-shadow: 0 4px 14px rgba(6, 78, 59, 0.06);
         }
-        .kpi-label { font-size: 0.78rem; color: #065f46; margin: 0; font-weight: 600; }
+        .kpi-label { font-size: 0.75rem; color: #065f46; margin: 0; font-weight: 600; word-break: normal; overflow-wrap: normal; }
         .kpi-val { font-size: 1.32rem; color: #022c22; margin: 2px 0 0 0; font-weight: 700; }
         [data-baseweb="tab-list"] {
             background: #dff3e8;
@@ -356,7 +356,7 @@ def inject_clean_styles() -> None:
         }
         .consensus-grid {
             display: grid;
-            grid-template-columns: repeat(2, minmax(0, 1fr));
+            grid-template-columns: repeat(auto-fit, minmax(175px, 1fr));
             gap: 9px;
             margin-bottom: 12px;
         }
@@ -366,6 +366,8 @@ def inject_clean_styles() -> None:
             border-radius: 12px;
             padding: 10px 12px;
             box-shadow: 0 3px 10px rgba(6, 78, 59, 0.05);
+            min-width: 0;
+            overflow: hidden;
         }
         .consensus-card.dissent {
             background: #fffbeb;
@@ -375,6 +377,7 @@ def inject_clean_styles() -> None:
             display: flex;
             align-items: center;
             justify-content: space-between;
+            flex-wrap: wrap;
             gap: 6px;
         }
         .consensus-model {
