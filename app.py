@@ -24,22 +24,26 @@ from src.database import (
 )
 from src.intro_preloader import render_intro_preloader
 from src.preprocessing import get_engineered_feature_names, load_spatial_splits
-from src.ui_charts import (
-    chart_ablation_study,
-    chart_batch_distribution,
-    chart_batch_pie,
-    chart_class_probabilities,
-    chart_confusion_matrix_interactive,
-    chart_godagari_crop_water,
-    chart_live_shap_bars,
-    chart_model_leaderboard,
-    chart_model_radar,
-    chart_multiclass_roc,
-    chart_per_class_metrics,
-    chart_spatial_holdout_map,
-    chart_spectral_signature,
-    chart_tuning_before_after,
-)
+import importlib
+from src import ui_charts as _ui_charts
+
+if not hasattr(_ui_charts, "chart_class_probabilities") or not hasattr(_ui_charts, "chart_spectral_signature"):
+    _ui_charts = importlib.reload(_ui_charts)
+
+chart_ablation_study = _ui_charts.chart_ablation_study
+chart_batch_distribution = _ui_charts.chart_batch_distribution
+chart_batch_pie = _ui_charts.chart_batch_pie
+chart_class_probabilities = _ui_charts.chart_class_probabilities
+chart_confusion_matrix_interactive = _ui_charts.chart_confusion_matrix_interactive
+chart_godagari_crop_water = _ui_charts.chart_godagari_crop_water
+chart_live_shap_bars = _ui_charts.chart_live_shap_bars
+chart_model_leaderboard = _ui_charts.chart_model_leaderboard
+chart_model_radar = _ui_charts.chart_model_radar
+chart_multiclass_roc = _ui_charts.chart_multiclass_roc
+chart_per_class_metrics = _ui_charts.chart_per_class_metrics
+chart_spatial_holdout_map = _ui_charts.chart_spatial_holdout_map
+chart_spectral_signature = _ui_charts.chart_spectral_signature
+chart_tuning_before_after = _ui_charts.chart_tuning_before_after
 
 LOGO_JPG_PATH = PROJECT_ROOT / "assets" / "agrisense_ml_logo.jpg"
 ICON_PNG_PATH = PROJECT_ROOT / "assets" / "agrisense_ml_icon.png"
