@@ -23,6 +23,7 @@ from src.i18n_voice import (
     build_voice_context,
     display_class_name,
     format_fao_rec_bilingual,
+    preset_banner_text,
     summarize_shap_bilingual,
     tr,
 )
@@ -170,3 +171,9 @@ def test_i18n_and_voice_helpers():
     assert "Cropland" in ctx_bn["verdict_speech"]
     assert len(ctx_bn["chips"]) == 4
     assert ctx_bn["savings_pct"] == 41.6
+
+    p_title_bn, p_desc_bn = preset_banner_text(
+        {"name": "Godagari Irrigated Boro Cropland", "crop_context": "English fallback"},
+        "bn",
+    )
+    assert "বোরো" in p_title_bn and "FAO-56" in p_desc_bn

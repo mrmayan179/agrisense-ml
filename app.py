@@ -28,7 +28,11 @@ import importlib
 from src import i18n_voice as _i18n_voice
 from src import ui_charts as _ui_charts
 
-if not hasattr(_i18n_voice, "render_voice_assistant") or not hasattr(_i18n_voice, "build_voice_context"):
+if (
+    not hasattr(_i18n_voice, "render_voice_assistant")
+    or not hasattr(_i18n_voice, "build_voice_context")
+    or not hasattr(_i18n_voice, "preset_banner_text")
+):
     _i18n_voice = importlib.reload(_i18n_voice)
 if not hasattr(_ui_charts, "chart_class_probabilities") or not hasattr(_ui_charts, "chart_spectral_signature"):
     _ui_charts = importlib.reload(_ui_charts)
@@ -38,6 +42,7 @@ build_voice_context = _i18n_voice.build_voice_context
 class_meta = _i18n_voice.class_meta
 display_class_name = _i18n_voice.display_class_name
 format_fao_rec_bilingual = _i18n_voice.format_fao_rec_bilingual
+preset_banner_text = _i18n_voice.preset_banner_text
 render_voice_assistant = _i18n_voice.render_voice_assistant
 summarize_shap_bilingual = _i18n_voice.summarize_shap_bilingual
 tr = _i18n_voice.tr
@@ -735,7 +740,8 @@ def render_predictor_tab(user: dict, best_pipe, tuned_dict: dict, bg_data, prese
     col_in, col_out = st.columns([1.0, 1.28])
 
     with col_in:
-        st.info(f"**{tr(lang, 'active_scenario')}:** {selected_name}  \n_{preset['crop_context']}_")
+        scen_title, scen_desc = preset_banner_text(preset, lang)
+        st.info(f"**{tr(lang, 'active_scenario')}:** {scen_title}  \n_{scen_desc}_")
         auto_sync = st.checkbox(
             tr(lang, "auto_sync"),
             value=True,
@@ -913,10 +919,10 @@ def render_predictor_tab(user: dict, best_pipe, tuned_dict: dict, bg_data, prese
             unsafe_allow_html=True,
         )
 
-        voice_ctx = build_voice_context(
-            lang, pred_label, conf_pct, agree_count, total_fam or 4, shap_df, impact, plot_area_ha
-        )
-        render_voice_assistant(voice_ctx)
+    voice_ctx = build_voice_context(
+        lang, pred_label, conf_pct, agree_count, total_fam or 4, shap_df, impact, plot_area_ha
+    )
+    render_voice_assistant(voice_ctx)
 
     with st.expander(tr(lang, "sim_expander"), expanded=False):
         crop_df = simulate_godagari_crops(plot_area_ha, pump_cost)

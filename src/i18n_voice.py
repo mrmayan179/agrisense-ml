@@ -41,6 +41,25 @@ PRESET_LABELS = {
     ],
 }
 
+PRESET_BN_INFO = {
+    "Godagari Irrigated Boro Cropland": (
+        "গোদাগাড়ী সেচনির্ভর বোরো ফসলি জমি",
+        "উচ্চ বরেন্দ্র রবি বোরো ধান — FAO-56 সেচ পরিকল্পনা প্রয়োজন (পিক মৌসুমে ~১,২৪৫ মিমি/হেক্টর)।",
+    ),
+    "Barind Mango Orchard / Tree Cover": (
+        "বরেন্দ্র আমবাগান / বৃক্ষরাজি",
+        "বহুবর্ষজীবী আমবাগান — গভীর শিকড় থাকায় পাম্পিং সেচের চাহিদা তুলনামূলক কম।",
+    ),
+    "Padma / Beel Surface Water Body": (
+        "পদ্মা / বিল স্থায়ী জলাশয়",
+        "ভূপৃষ্ঠের স্থায়ী জলাশয় — ভূগর্ভস্থ পানি রিচার্জ ও সংরক্ষণের গুরুত্বপূর্ণ উৎস।",
+    ),
+    "Rural Homestead / Built-Up Settlement": (
+        "গ্রামীণ বসতভিটা / পাকা স্থাপনা",
+        "বসতি ও অবকাঠামো এলাকা — এটি কৃষি সেচ বাজেটের আওতায় পড়ে না।",
+    ),
+}
+
 TEXTS = {
     "en": {
         "brand_sub": "Explainable Machine Learning Decision-Support for Smart Agriculture",
@@ -164,6 +183,12 @@ def display_class_name(lang: str, cls_name: str) -> str:
 def class_meta(lang: str, cls_name: str) -> tuple[str, str]:
     table = CLASS_DESC.get(lang, CLASS_DESC["en"])
     return table.get(cls_name, ("🌱", "Classified Godagari Land Cover" if lang == "en" else "চিহ্নিত গোদাগাড়ী ভূমি শ্রেণি"))
+
+
+def preset_banner_text(preset: dict, lang: str) -> tuple[str, str]:
+    if lang == "bn" and preset["name"] in PRESET_BN_INFO:
+        return PRESET_BN_INFO[preset["name"]]
+    return preset["name"], preset["crop_context"]
 
 
 def summarize_shap_bilingual(shap_df, pred_label: str, lang: str) -> str:
@@ -471,14 +496,14 @@ def render_voice_assistant(ctx: dict) -> None:
       ans = isBn
         ? `মডেলটি ${{CTX.pred_label}} (${{CTX.conf_pct}}%) বলেছে মূলত ${{CTX.top_feats}} বৈশিষ্ট্যগুলোর কারণে।`
         : `The model predicted ${{CTX.pred_label}} (${{CTX.conf_pct}}%) mainly due to ${{CTX.top_feats}}.`;
-    }} else if (/consensus|একমত|vote|ভোট|4|৪|family|মডেল/.test(q)) {{
-      ans = isBn
-        ? `${{CTX.total_models}}টি ভিন্ন অ্যালগরিদম ফ্যামিলির মধ্যে ${{CTX.agree}}টি মডেল ${{CTX.pred_label}} শ্রেণিতে একমত হয়েছে (RandomForest, LightGBM, SVC_RBF ও MLPClassifier)।`
-        : `${{CTX.agree}} out of ${{CTX.total_models}} model families (RandomForest, LightGBM, SVC_RBF, and MLPClassifier) agree on ${{CTX.pred_label}}.`;
     }} else if (/acc|একিউরেসি|score|স্কোর|f1|auc|best|সেরা/.test(q)) {{
       ans = isBn
         ? `আমাদের নির্বাচিত RandomForest (Tuned) মডেলের স্পেশিয়াল হোল্ডআউট একিউরেসি ৯১.৫৪%, বিশুদ্ধ জমিতে ৯৪.৩৭%, ROC-AUC ০.৯৭৪১ এবং VotingEnsemble ৯১.৬২% একিউরেসি পেয়েছে।`
         : `Our selected RandomForest (Tuned) achieved 91.54% spatial holdout accuracy (94.37% on pure interior plots) and 0.9741 ROC-AUC. VotingEnsemble reached 91.62%.`;
+    }} else if (/consensus|একমত|vote|ভোট|4|৪|family|মডেল/.test(q)) {{
+      ans = isBn
+        ? `${{CTX.total_models}}টি ভিন্ন অ্যালগরিদম ফ্যামিলির মধ্যে ${{CTX.agree}}টি মডেল ${{CTX.pred_label}} শ্রেণিতে একমত হয়েছে (RandomForest, LightGBM, SVC_RBF ও MLPClassifier)।`
+        : `${{CTX.agree}} out of ${{CTX.total_models}} model families (RandomForest, LightGBM, SVC_RBF, and MLPClassifier) agree on ${{CTX.pred_label}}.`;
     }} else if (/problem|সমস্যা|purpose|উদ্দেশ্য|barind|বরেন্দ্র|godagari|গোদাগাড়ী/.test(q)) {{
       ans = isBn
         ? `বরেন্দ্রভূমির গোদাগাড়ীতে বোরো ধানে অতিরিক্ত সেচে ভূগর্ভস্থ পানি বছরে প্রায় ০.৬৫ মিটার নামছে। AgriSense ML স্যাটেলাইট ডেটা দেখে ফসল শনাক্ত করে ও ৪১.৬% পানি সাশ্রয়ের পরামর্শ দেয়।`
@@ -544,4 +569,4 @@ def render_voice_assistant(ctx: dict) -> None:
 </body>
 </html>
 """
-    components.html(html, height=268, scrolling=False)
+    components.html(html, height=276, scrolling=False)
