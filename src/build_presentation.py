@@ -36,8 +36,11 @@ OUTPUT_PPTX = DOCS_DIR / "AgriSense_ML_Presentation.pptx"
 CHART_DIR = PLOTS / "pptx_charts"
 
 LIVE_PRED_SHOT = PRES_ASSETS / "live_predictor.png"
+LIVE_BANGLA_VOICE_SHOT = PRES_ASSETS / "live_bangla_voice_crop.png"
 COMPARE_SHOT = PRES_ASSETS / "compare_scenarios.png"
 LIVE_NAV_SHOT = PRES_ASSETS / "cartographic_map.png"
+LIVE_DEMO_URL = "https://agrisense-ml.streamlit.app/"
+GITHUB_URL = "https://github.com/mrmayan179/agrisense-ml"
 
 # Botanical Greenery / Forest-Emerald Theme Palette
 C_DARK = RGBColor(0x03, 0x20, 0x16)
@@ -296,6 +299,32 @@ def _add_text(slide, x, y, w, h, text: str, size=14, bold=False, italic=False, c
     return tb
 
 
+def _add_link_line(slide, x, y, w, h, label: str, url: str, size=11, label_color=C_MINT_TEXT, link_color=C_EMERALD_LT, align=PP_ALIGN.LEFT):
+    tb = slide.shapes.add_textbox(x, y, w, h)
+    tf = tb.text_frame
+    tf.word_wrap = True
+    tf.margin_left = Inches(0.05)
+    tf.margin_right = Inches(0.05)
+    tf.margin_top = Inches(0.01)
+    tf.margin_bottom = Inches(0.01)
+    p = tf.paragraphs[0]
+    p.alignment = align
+    r1 = p.add_run()
+    r1.text = f"{label}  "
+    r1.font.name = FONT
+    r1.font.size = Pt(size)
+    r1.font.bold = True
+    r1.font.color.rgb = label_color
+    r2 = p.add_run()
+    r2.text = url
+    r2.font.name = FONT
+    r2.font.size = Pt(size)
+    r2.font.bold = True
+    r2.font.color.rgb = link_color
+    r2.hyperlink.address = url
+    return tb
+
+
 def _add_bullets(slide, x, y, w, h, items: list[str], size=13, color=C_TEXT, space_after=8):
     tb = slide.shapes.add_textbox(x, y, w, h)
     tf = tb.text_frame
@@ -457,9 +486,10 @@ def build_deck() -> Path:
     _add_text(s1, Inches(0.75), Inches(2.15), Inches(7.0), Inches(0.95), "AgriSense ML", size=50, bold=True, color=C_WHITE)
     _add_text(s1, Inches(0.75), Inches(3.12), Inches(6.95), Inches(1.10), "An Explainable Machine Learning Decision-Support System for Smart Agriculture in the High Barind Tract", size=19, color=C_MINT_TEXT)
     _add_rect(s1, Inches(0.75), Inches(4.44), Inches(6.6), Inches(0.04), fill=C_EMERALD_LT, line=None, rounded=False)
-    _add_text(s1, Inches(0.75), Inches(4.68), Inches(6.9), Inches(0.85), "Multi-Temporal Sentinel-2 (6,000 px)  ·  9 Models / 6+ Families  ·  RobustScaler\n5-Fold Spatial GroupKFold  ·  SHAP Explainability  ·  FAO-56 Water Advisor", size=12.8, color=C_WHITE)
-    _add_text(s1, Inches(0.75), Inches(5.78), Inches(6.9), Inches(0.45), "Live Demo: https://agrisense-ml.streamlit.app/\nGitHub: https://github.com/mrmayan179/agrisense-ml", size=10.5, bold=True, color=C_EMERALD_LT)
-    _add_text(s1, Inches(0.75), Inches(6.34), Inches(6.9), Inches(0.45), "Daffodil International University  ·  Department of CSE", size=11.5, bold=True, color=C_MINT_TEXT)
+    _add_text(s1, Inches(0.75), Inches(4.68), Inches(6.9), Inches(0.85), "Multi-Temporal Sentinel-2 (6,000 px)  ·  9 Models / 6+ Families  ·  RobustScaler\n5-Fold Spatial GroupKFold  ·  SHAP  ·  FAO-56  ·  English / বাংলা Voice Q&A", size=12.6, color=C_WHITE)
+    _add_link_line(s1, Inches(0.75), Inches(5.68), Inches(6.95), Inches(0.30), "Live Demo:", LIVE_DEMO_URL, size=10.5, label_color=C_WHITE, link_color=C_EMERALD_LT)
+    _add_link_line(s1, Inches(0.75), Inches(5.98), Inches(6.95), Inches(0.30), "GitHub:", GITHUB_URL, size=10.5, label_color=C_WHITE, link_color=C_EMERALD_LT)
+    _add_text(s1, Inches(0.75), Inches(6.38), Inches(6.9), Inches(0.42), "Daffodil International University  ·  Department of CSE", size=11.5, bold=True, color=C_MINT_TEXT)
 
     _add_text(s1, Inches(8.56), Inches(0.72), Inches(4.3), Inches(0.30), "SUBMITTED TO", size=10.2, bold=True, color=C_EMERALD_LT)
     _add_rect(s1, Inches(8.56), Inches(1.06), Inches(4.30), Inches(1.02), fill=C_DARK, line=C_EMERALD_LT, line_pt=1.0)
@@ -540,16 +570,17 @@ def build_deck() -> Path:
     _add_header_footer(s5, "Guideline #8 · Live Demo", "Live Predictor & 4-Step Defense Demo (Interactive App)", p1, 5,
                        "Demo live on agrisense-ml.streamlit.app: switch presets, move NIR band slider, show Hero Verdict & Probabilities.")
     _add_image_fit(s5, LIVE_PRED_SHOT, Inches(0.55), Inches(1.24), Inches(7.70), Inches(5.26))
-    _add_text(s5, Inches(0.55), Inches(6.56), Inches(7.70), Inches(0.28), "Live capture: agrisense-ml.streamlit.app — Live Predictor & Hero Verdict (Boro Cropland)", size=9.2, italic=True, color=C_MUTED, align=PP_ALIGN.CENTER)
+    _add_text(s5, Inches(0.55), Inches(6.56), Inches(7.70), Inches(0.28), "Live capture: agrisense-ml.streamlit.app — Pill Navigation, Language Toggle & Hero Verdict", size=9.0, italic=True, color=C_MUTED, align=PP_ALIGN.CENTER)
 
     _add_rect(s5, Inches(8.48), Inches(1.24), Inches(4.30), Inches(5.52), fill=C_DARK_MID, line=C_EMERALD_LT, line_pt=1.2)
-    _add_text(s5, Inches(8.72), Inches(1.44), Inches(3.82), Inches(0.36), "How Live Predictor Works", size=15.5, bold=True, color=C_EMERALD_LT)
-    _add_bullets(s5, Inches(8.72), Inches(1.92), Inches(3.82), Inches(4.6), [
+    _add_text(s5, Inches(8.72), Inches(1.42), Inches(3.82), Inches(0.36), "How Live Predictor Works", size=15.5, bold=True, color=C_EMERALD_LT)
+    _add_bullets(s5, Inches(8.72), Inches(1.88), Inches(3.82), Inches(4.70), [
         "1. Guided 4-Step Strip: Preset → Sentinel-2 Bands → 4-Family Vote & SHAP → Water Savings.",
         "2. 1-Click Godagari Presets: Boro Cropland, Mango Orchard, Padma Water & Settlement.",
         "3. Physics Auto-Sync derives NDVI, NDWI, NDMI & NDBI chips plus the B02–B11 Reflectance Curve live.",
-        "4. Hero Verdict Card displays Cropland (99.2% · High Certainty) & 4-Class Probability Breakdown.",
-    ], size=12.0, color=C_WHITE, space_after=11)
+        "4. Hero Verdict Card displays Cropland (99.2% · High Certainty) & 4-Class Probabilities.",
+        "5. Forest-Emerald Pill Tabs + 1-Click English / বাংলা sidebar toggle for Bangladeshi farmers.",
+    ], size=11.4, color=C_WHITE, space_after=9)
 
     # Slide 6 — Guideline #8 & #9: Live 4-Family Consensus & FAO-56 Impact
     s6 = prs.slides.add_slide(prs.slide_layouts[6])
@@ -581,19 +612,16 @@ def build_deck() -> Path:
         _add_text(s6, cx + Inches(1.85), Inches(2.82), Inches(0.90), Inches(0.30), f"{conf:.1f}%", size=12, bold=True, color=C_DARK_MID, align=PP_ALIGN.RIGHT)
 
     _add_rect(s6, Inches(0.55), Inches(3.64), Inches(5.95), Inches(3.12), fill=C_CARD, line=C_BORDER, line_pt=1.2)
-    _add_text(s6, Inches(0.82), Inches(3.84), Inches(5.4), Inches(0.34), "Why Consensus + Live SHAP Build Trust", size=15, bold=True, color=C_DARK_MID)
-    _add_bullets(s6, Inches(0.82), Inches(4.26), Inches(5.4), Inches(2.3), [
-        "Cross-family agreement prevents trusting a single model blindly on ambiguous pixels.",
-        "Live SHAP horizontal bars highlight exact features pushing toward/away from Cropland.",
-        "Plain-English Viva Summary explains top 2 drivers in one clear sentence.",
-        "Low confidence (< 65%) automatically flags plots for manual field verification.",
-    ], size=11.9, space_after=9)
+    _add_text(s6, Inches(0.82), Inches(3.82), Inches(5.4), Inches(0.34), "Consensus, SHAP & Free Voice Assistant", size=14.6, bold=True, color=C_DARK_MID)
+    _add_bullets(s6, Inches(0.82), Inches(4.22), Inches(5.4), Inches(2.40), [
+        "Cross-family voting prevents trusting one model blindly on ambiguous pixels.",
+        "Live SHAP bars & plain-language summary explain top 2 drivers clearly.",
+        "Low confidence (< 65%) automatically flags plots for manual verification.",
+        "NEW — Free English / বাংলা Voice & Q&A Assistant: reads verdicts aloud & answers water/SHAP/accuracy questions (zero API key).",
+    ], size=11.4, space_after=8)
 
-    _add_rect(s6, Inches(6.80), Inches(3.64), Inches(5.98), Inches(3.12), fill=C_DARK_MID, line=C_EMERALD_LT, line_pt=1.3)
-    _add_text(s6, Inches(7.06), Inches(3.84), Inches(5.45), Inches(0.34), "FAO-56 Barind Irrigation Advisor (2.4 ha Plot)", size=14.5, bold=True, color=C_EMERALD_LT)
-    _add_kpi_tile(s6, Inches(7.06), Inches(4.32), Inches(2.60), Inches(1.18), "Seasonal Net Irrigation", "29,875 m³", "Boro Rice Monoculture", dark=True)
-    _add_kpi_tile(s6, Inches(9.90), Inches(4.32), Inches(2.60), Inches(1.18), "Groundwater Saving", "12,439 m³", "41.6% reduction", dark=True)
-    _add_text(s6, Inches(7.06), Inches(5.68), Inches(5.45), Inches(0.90), "Switching this 2.4 ha Boro Rice plot to Diversified Rotation (Wheat → Aus → Aman) saves 12,439 m³/season (41.6%). Expandable 5-Crop Simulator compares BDT/m³ pumping costs.", size=11.2, color=C_MINT_TEXT)
+    _add_image_fit(s6, LIVE_BANGLA_VOICE_SHOT, Inches(6.80), Inches(3.64), Inches(5.98), Inches(2.86))
+    _add_text(s6, Inches(6.80), Inches(6.54), Inches(5.98), Inches(0.24), "Live Bangla capture: FAO-56 (29,875 → 12,439 m³, 41.6% saved) + Voice Q&A Assistant", size=8.8, italic=True, color=C_MUTED, align=PP_ALIGN.CENTER)
 
     # =========================================================================
     # PERSON 2: TANVIR KABIR (232-15-753) — Compare Scenarios [7–10]
@@ -645,10 +673,10 @@ def build_deck() -> Path:
     _add_header_footer(s10, "Guideline #9 · Industry Benefits", "Practical Benefits for High Barind Smart Agriculture", p2, 10,
                        "Connect Compare Scenarios and AgriSense ML outputs to real-world savings for farmers, researchers, and policy planners.")
     b_cards = [
-        ("Farmers & Cooperatives", "Faster Plot Screening", [
+        ("Farmers & Cooperatives", "Accessible Plot Screening", [
             "Replaces slow physical surveys with instant Sentinel-2 classification.",
-            "Compares Boro Rice vs. Wheat/Aus/Aman rotations (41.6% water saved).",
-            "Pumping-cost calculator estimates BDT/m³ irrigation savings.",
+            "English / বাংলা toggle + free Voice Q&A helps local farmers use verdicts easily.",
+            "Compares Boro vs. Wheat/Aus/Aman (41.6% water saved) & BDT/m³ pumping costs.",
         ], C_CARD, C_TEXT, C_DARK_MID, C_BORDER),
         ("Extension Officers & DAE", "Explainable Water Budgeting", [
             "Separates active cropland (94.37% pure accuracy) from perennial orchards.",
@@ -658,7 +686,7 @@ def build_deck() -> Path:
         ("Industry & AgTech Teams", "API & Cloud Ready", [
             "Live Streamlit Cloud app with 24/7 Playwright keep-alive workflow.",
             "FastAPI REST endpoint (/predict, /health, /models) ready for mobile apps.",
-            "8/8 automated pytest checks verify leakage guards & agronomy physics.",
+            "9/9 automated pytest checks verify leakage, agronomy & bilingual helpers.",
         ], C_CARD, C_TEXT, C_DARK_MID, C_BORDER),
     ]
     bw, bgap = Inches(3.90), Inches(0.26)
@@ -790,7 +818,7 @@ def build_deck() -> Path:
     _add_bullets(s18, Inches(7.06), Inches(5.30), Inches(5.45), Inches(1.40), [
         "Fuse Sentinel-1 SAR radar for cloud-free monsoon crop monitoring.",
         "Integrate live IoT soil moisture probes & local weather stations.",
-        "Build a lightweight Bangla mobile advisory interface for Barind farmers.",
+        "Extend live Bangla/Voice web advisory into an offline Android app & SMS alert bot.",
     ], size=10.9, color=C_WHITE, space_after=6)
 
     # =========================================================================
@@ -887,9 +915,9 @@ def build_deck() -> Path:
     _add_text(s23, Inches(8.46), Inches(3.16), Inches(4.04), Inches(0.28), "AI Tools Used:", size=10.5, bold=True, color=C_EMERALD_LT)
     _add_text(s23, Inches(8.46), Inches(3.44), Inches(4.04), Inches(0.34), "Google Antigravity / Gemini AI Assistant", size=11.5, bold=True, color=C_WHITE)
     _add_text(s23, Inches(8.46), Inches(3.90), Inches(4.04), Inches(0.28), "Areas of Assistance:", size=10.5, bold=True, color=C_EMERALD_LT)
-    _add_text(s23, Inches(8.46), Inches(4.18), Inches(4.04), Inches(0.88), "Initial modular boilerplate, debugging Streamlit Cloud cross-OS model loading, plot/diagram formatting, and report/slide layout review.", size=10.6, color=C_MINT_TEXT)
+    _add_text(s23, Inches(8.46), Inches(4.18), Inches(4.04), Inches(0.88), "Initial modular boilerplate, debugging Streamlit Cloud cross-OS model loading, plot/diagram formatting, bilingual/voice UI polish & slide layout review.", size=10.4, color=C_MINT_TEXT)
     _add_text(s23, Inches(8.46), Inches(5.16), Inches(4.04), Inches(0.28), "Student Verification Statement:", size=10.5, bold=True, color=C_EMERALD_LT)
-    _add_text(s23, Inches(8.46), Inches(5.44), Inches(4.04), Inches(1.16), "All experiments, spatial splits, 9-model benchmarks, tuning runs, SHAP outputs, SQLite logs, FAO-56 metrics & 8/8 tests were independently executed and verified by all five members of Group 02.", size=10.2, color=C_WHITE)
+    _add_text(s23, Inches(8.46), Inches(5.44), Inches(4.04), Inches(1.16), "All experiments, spatial splits, 9-model benchmarks, tuning runs, SHAP outputs, SQLite logs, FAO-56 metrics & 9/9 tests were independently executed and verified by all five members of Group 02.", size=10.2, color=C_WHITE)
 
     # =========================================================================
     # SLIDE 24 — CONCLUSION, LIVE DEMO LINKS & THANK YOU / Q&A
@@ -904,8 +932,8 @@ def build_deck() -> Path:
 
     end_cards = [
         ("91.54% Selected RF", "91.62% VotingEnsemble · 0.9741 ROC-AUC"),
-        ("Transparent & Verified", "SHAP + 0–1,000m spatial checks · 8/8 pytest"),
-        ("Actionable Impact", "41.6% groundwater savings (FAO-56)"),
+        ("Transparent & Verified", "SHAP + 0–1,000m spatial checks · 9/9 pytest"),
+        ("Actionable & Accessible", "41.6% saved · Free Bangla & Voice Q&A"),
     ]
     for i, (et, ed) in enumerate(end_cards):
         ex = Inches(1.15 + i * 3.82)
@@ -913,8 +941,8 @@ def build_deck() -> Path:
         _add_text(s24, ex + Inches(0.18), Inches(4.04), Inches(3.04), Inches(0.38), et, size=16, bold=True, color=C_EMERALD_LT, align=PP_ALIGN.CENTER)
         _add_text(s24, ex + Inches(0.18), Inches(4.48), Inches(3.04), Inches(0.40), ed, size=10.5, color=C_MINT_TEXT, align=PP_ALIGN.CENTER)
 
-    _add_text(s24, Inches(0.8), Inches(5.42), Inches(11.73), Inches(0.42), "Live Demo:  https://agrisense-ml.streamlit.app/", size=14.5, bold=True, color=C_WHITE, align=PP_ALIGN.CENTER)
-    _add_text(s24, Inches(0.8), Inches(5.86), Inches(11.73), Inches(0.38), "GitHub Repo:  https://github.com/mrmayan179/agrisense-ml", size=13.5, bold=True, color=C_EMERALD_LT, align=PP_ALIGN.CENTER)
+    _add_link_line(s24, Inches(0.8), Inches(5.42), Inches(11.73), Inches(0.42), "Live Demo:", LIVE_DEMO_URL, size=14.5, label_color=C_WHITE, link_color=C_EMERALD_LT, align=PP_ALIGN.CENTER)
+    _add_link_line(s24, Inches(0.8), Inches(5.86), Inches(11.73), Inches(0.38), "GitHub Repo:", GITHUB_URL, size=13.5, label_color=C_MINT_TEXT, link_color=C_EMERALD_LT, align=PP_ALIGN.CENTER)
     _add_text(s24, Inches(0.8), Inches(6.34), Inches(11.73), Inches(0.36), "Submitted To: Md. Shahriar Shakil  ·  Lecturer (Senior Scale), Dept. of CSE, DIU", size=11, color=C_MINT_TEXT, align=PP_ALIGN.CENTER)
 
     _add_footer_all_ids(s24, 24, dark=True)
