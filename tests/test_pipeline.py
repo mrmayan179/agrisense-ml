@@ -19,6 +19,13 @@ from src.database import (
     register_user,
     save_prediction_log,
 )
+from src.i18n_voice import (
+    build_voice_context,
+    display_class_name,
+    format_fao_rec_bilingual,
+    summarize_shap_bilingual,
+    tr,
+)
 from src.preprocessing import build_feature_pipeline, load_spatial_splits
 
 
@@ -130,3 +137,36 @@ def test_scientific_experiment_reports_exist():
     abl = pd.read_csv(PROJECT_ROOT / "reports" / "ablation_study.csv")
     assert len(abl) == 3
     assert abl.iloc[2]["holdout_accuracy_pct"] > abl.iloc[0]["holdout_accuracy_pct"]
+
+
+def test_i18n_and_voice_helpers():
+    assert tr("en", "kpi_1")
+    assert tr("bn", "kpi_1")
+    assert tr("en", "kpi_1") != tr("bn", "kpi_1")
+    assert len(tr("bn", "tabs")) == 7
+    assert "ফসলি জমি" in display_class_name("bn", "Cropland")
+    assert display_class_name("en", "Cropland") == "Cropland"
+
+    impact = compute_irrigation_impact("Cropland", area_ha=2.4, cropping_system="Boro Rice Monoculture")
+    shap_df = pd.DataFrame(
+        [
+            {"Feature": "NDVI_Rabi", "SHAP Impact": 0.142},
+            {"Feature": "MNDWI_Kharif1", "SHAP Impact": 0.088},
+            {"Feature": "NDBI_Rabi", "SHAP Impact": -0.025},
+        ]
+    )
+
+    rec_bn = format_fao_rec_bilingual(impact, "Cropland", 2.4, "bn")
+    assert "41.6%" in rec_bn
+    assert "29,875" in rec_bn or "29," in rec_bn or "m³" in rec_bn
+
+    summary_bn = summarize_shap_bilingual(shap_df, "Cropland", "bn")
+    assert "NDVI_Rabi" in summary_bn
+    assert "ফসলি জমি" in summary_bn
+
+    ctx_bn = build_voice_context("bn", "Cropland", 99.2, 4, 4, shap_df, impact, 2.4)
+    assert ctx_bn["lang"] == "bn"
+    assert ctx_bn["verdict_speech"]
+    assert "Cropland" in ctx_bn["verdict_speech"]
+    assert len(ctx_bn["chips"]) == 4
+    assert ctx_bn["savings_pct"] == 41.6

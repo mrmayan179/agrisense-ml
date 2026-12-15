@@ -25,10 +25,22 @@ from src.database import (
 from src.intro_preloader import render_intro_preloader
 from src.preprocessing import get_engineered_feature_names, load_spatial_splits
 import importlib
+from src import i18n_voice as _i18n_voice
 from src import ui_charts as _ui_charts
 
+if not hasattr(_i18n_voice, "render_voice_assistant") or not hasattr(_i18n_voice, "build_voice_context"):
+    _i18n_voice = importlib.reload(_i18n_voice)
 if not hasattr(_ui_charts, "chart_class_probabilities") or not hasattr(_ui_charts, "chart_spectral_signature"):
     _ui_charts = importlib.reload(_ui_charts)
+
+PRESET_LABELS = _i18n_voice.PRESET_LABELS
+build_voice_context = _i18n_voice.build_voice_context
+class_meta = _i18n_voice.class_meta
+display_class_name = _i18n_voice.display_class_name
+format_fao_rec_bilingual = _i18n_voice.format_fao_rec_bilingual
+render_voice_assistant = _i18n_voice.render_voice_assistant
+summarize_shap_bilingual = _i18n_voice.summarize_shap_bilingual
+tr = _i18n_voice.tr
 
 chart_ablation_study = _ui_charts.chart_ablation_study
 chart_batch_distribution = _ui_charts.chart_batch_distribution
@@ -486,7 +498,7 @@ def inject_clean_styles() -> None:
     )
 
 
-def render_brand_header() -> None:
+def render_brand_header(lang: str = "en") -> None:
     logo_uri = load_image_data_uri(LOGO_JPG_PATH)
     img_html = f'<div class="brand-logo-box"><img src="{logo_uri}" width="64" height="64" style="border-radius:8px;" alt="AgriSense ML" /></div>' if logo_uri else ""
     st.markdown(
@@ -495,8 +507,8 @@ def render_brand_header() -> None:
             {img_html}
             <div>
                 <p class="brand-title">AgriSense ML</p>
-                <p class="brand-sub">Explainable Machine Learning Decision-Support for Smart Agriculture</p>
-                <span class="pill">CSE431 Machine Learning · High Barind Tract Study · Daffodil International University</span>
+                <p class="brand-sub">{tr(lang, "brand_sub")}</p>
+                <span class="pill">{tr(lang, "brand_pill")}</span>
             </div>
         </div>
         """,
@@ -674,13 +686,13 @@ def render_auth_page() -> None:
             st.rerun()
 
 
-def render_kpi_strip(metadata: dict, eval_sum: dict) -> None:
+def render_kpi_strip(metadata: dict, eval_sum: dict, lang: str = "en") -> None:
     c1, c2, c3, c4 = st.columns(4)
     cards = [
-        ("Spatial Holdout Accuracy", f"{metadata['test_accuracy_pct']:.2f}%"),
-        ("Pure Interior Centroid Acc", f"{eval_sum.get('pure_interior_acc_pct', 94.37):.2f}%"),
-        ("Models / Algorithm Families", "9 Models / 6 Families"),
-        ("Primary Deployed Pipeline", metadata["selected_model"]),
+        (tr(lang, "kpi_1"), f"{metadata['test_accuracy_pct']:.2f}%"),
+        (tr(lang, "kpi_2"), f"{eval_sum.get('pure_interior_acc_pct', 94.37):.2f}%"),
+        (tr(lang, "kpi_3"), tr(lang, "kpi_3_val")),
+        (tr(lang, "kpi_4"), metadata["selected_model"]),
     ]
     for col, (lbl, val) in zip([c1, c2, c3, c4], cards):
         col.markdown(
@@ -689,23 +701,16 @@ def render_kpi_strip(metadata: dict, eval_sum: dict) -> None:
         )
 
 
-CLASS_META = {
-    "Cropland": ("🌾", "Active Irrigated Cropland · FAO-56 Priority"),
-    "Tree_Cover": ("🥭", "Perennial Orchard / Canopy · Low Pumping Demand"),
-    "Permanent_Water": ("💧", "Surface Water Body · Padma / Beel Reserve"),
-    "Built_Up": ("🏘️", "Rural Homestead / Impervious Settlement"),
-}
-
-
-def render_predictor_tab(user: dict, best_pipe, tuned_dict: dict, bg_data, presets: list[dict]) -> None:
-    st.subheader("Live Predictor, 4-Family Consensus & Godagari Crop Simulator")
+def render_predictor_tab(user: dict, best_pipe, tuned_dict: dict, bg_data, presets: list[dict], lang: str = "en") -> None:
+    steps = tr(lang, "steps")
+    st.subheader(tr(lang, "pred_title"))
     st.markdown(
-        """
+        f"""
         <div class="viva-flow">
-            <div class="viva-step"><span class="viva-num">1</span>Pick Field Preset</div>
-            <div class="viva-step"><span class="viva-num">2</span>Tune Sentinel-2 Bands</div>
-            <div class="viva-step"><span class="viva-num">3</span>Verify 4-Family Vote &amp; SHAP</div>
-            <div class="viva-step"><span class="viva-num">4</span>Check Water Savings</div>
+            <div class="viva-step"><span class="viva-num">1</span>{steps[0]}</div>
+            <div class="viva-step"><span class="viva-num">2</span>{steps[1]}</div>
+            <div class="viva-step"><span class="viva-num">3</span>{steps[2]}</div>
+            <div class="viva-step"><span class="viva-num">4</span>{steps[3]}</div>
         </div>
         """,
         unsafe_allow_html=True,
@@ -714,9 +719,9 @@ def render_predictor_tab(user: dict, best_pipe, tuned_dict: dict, bg_data, prese
     if "active_preset" not in st.session_state:
         st.session_state["active_preset"] = presets[0]["name"]
 
-    st.caption("1-Click High Barind Tract Field Presets:")
+    st.caption(tr(lang, "presets_caption"))
     btn_cols = st.columns(4)
-    for col, (full_name, short_lbl) in zip(btn_cols, PRESET_SHORT_LABELS):
+    for col, (full_name, short_lbl) in zip(btn_cols, PRESET_LABELS.get(lang, PRESET_LABELS["en"])):
         is_active = st.session_state["active_preset"] == full_name
         if col.button(short_lbl, key=f"btn_{full_name}", type="primary" if is_active else "secondary", use_container_width=True):
             st.session_state["active_preset"] = full_name
@@ -730,15 +735,16 @@ def render_predictor_tab(user: dict, best_pipe, tuned_dict: dict, bg_data, prese
     col_in, col_out = st.columns([1.0, 1.28])
 
     with col_in:
-        st.info(f"**Active Scenario:** {selected_name}  \n_{preset['crop_context']}_")
+        st.info(f"**{tr(lang, 'active_scenario')}:** {selected_name}  \n_{preset['crop_context']}_")
         auto_sync = st.checkbox(
-            "Physics Auto-Sync (derive indices from Sentinel-2 bands)",
+            tr(lang, "auto_sync"),
             value=True,
-            help="Automatically computes NDVI, NDWI, NDMI, EVI, NDBI, BSI, and MNDWI from B02–B11.",
+            help=tr(lang, "auto_sync_help"),
         )
 
         with st.form("prediction_form"):
-            in_t1, in_t2, in_t3 = st.tabs(["1. Bands", "2. Indices", "3. Seasonal & Plot"])
+            ftabs = tr(lang, "form_tabs")
+            in_t1, in_t2, in_t3 = st.tabs(ftabs)
             with in_t1:
                 r1c1, r1c2 = st.columns(2)
                 b02 = r1c1.slider("Blue (B02)", 0.05, 0.45, float(defaults["Blue_B02"]), 0.005, key=f"{slug}_b02")
@@ -780,7 +786,7 @@ def render_predictor_tab(user: dict, best_pipe, tuned_dict: dict, bg_data, prese
                     key=f"{slug}_sys",
                 )
 
-            run_btn = st.form_submit_button("Run Prediction, Consensus & SHAP", type="primary", use_container_width=True)
+            run_btn = st.form_submit_button(tr(lang, "run_btn"), type="primary", use_container_width=True)
 
         row_values = dict(defaults)
         row_values.update({
@@ -797,8 +803,7 @@ def render_predictor_tab(user: dict, best_pipe, tuned_dict: dict, bg_data, prese
                 "EVI_Rabi": evi, "NDBI_Rabi": ndbi, "BSI_Rabi": bsi,
             })
 
-        mode_tag = "Derived" if auto_sync else "Manual"
-        st.caption(f"Live Spectral Indices ({mode_tag} Physics):")
+        st.caption(tr(lang, "live_indices_derived") if auto_sync else tr(lang, "live_indices_manual"))
         st.markdown(
             f"""
             <div class="index-chip-grid">
@@ -823,25 +828,27 @@ def render_predictor_tab(user: dict, best_pipe, tuned_dict: dict, bg_data, prese
 
     if run_btn:
         save_prediction_log(user["id"], selected_name, pred_label, conf_pct, prob_dict, row_values)
-        st.toast("Prediction logged to SQLite history!")
+        st.toast(tr(lang, "logged_toast"))
 
     impact = compute_irrigation_impact(pred_label, plot_area_ha, crop_sys)
+    agree_count, total_fam = 0, 0
 
     with col_out:
-        icon_sym, class_desc = CLASS_META.get(pred_label, ("🌱", "Classified Godagari Land Cover"))
+        icon_sym, class_desc = class_meta(lang, pred_label)
+        disp_cls = display_class_name(lang, pred_label)
         if conf_pct >= 85.0:
-            cert_lbl, cert_cls = "High Certainty", ""
+            cert_lbl, cert_cls = tr(lang, "cert_high"), ""
         elif conf_pct >= 65.0:
-            cert_lbl, cert_cls = "Moderate Certainty", ""
+            cert_lbl, cert_cls = tr(lang, "cert_mod"), ""
         else:
-            cert_lbl, cert_cls = "Low Certainty · Verify", "warn"
+            cert_lbl, cert_cls = tr(lang, "cert_low"), "warn"
 
         st.markdown(
             f"""
             <div class="verdict-card">
                 <div>
-                    <p class="verdict-eyebrow">Primary Tuned Pipeline Verdict</p>
-                    <p class="verdict-title">{icon_sym} {pred_label}</p>
+                    <p class="verdict-eyebrow">{tr(lang, "verdict_eyebrow")}</p>
+                    <p class="verdict-title">{icon_sym} {disp_cls}</p>
                     <p class="verdict-sub">{class_desc}</p>
                 </div>
                 <div class="verdict-right">
@@ -853,20 +860,20 @@ def render_predictor_tab(user: dict, best_pipe, tuned_dict: dict, bg_data, prese
             unsafe_allow_html=True,
         )
         if conf_pct < 65.0:
-            st.warning("Low-confidence boundary signature detected; manual field verification recommended.")
+            st.warning(tr(lang, "low_conf_warn"))
 
         st.plotly_chart(chart_class_probabilities(prob_dict, pred_label), use_container_width=True)
 
         if tuned_dict:
-            cons_df, agree = run_consensus_votes(tuned_dict, input_df, pred_label)
+            cons_df, agree_count = run_consensus_votes(tuned_dict, input_df, pred_label)
             total_fam = len(cons_df)
-            pill_lbl = f"{agree}/{total_fam} Unanimous Consensus" if agree == total_fam else f"{agree}/{total_fam} Majority Agreement"
-            pill_cls = "" if agree == total_fam else "split"
+            pill_lbl = f"{agree_count}/{total_fam} {tr(lang, 'cons_unanimous')}" if agree_count == total_fam else f"{agree_count}/{total_fam} {tr(lang, 'cons_majority')}"
+            pill_cls = "" if agree_count == total_fam else "split"
             cards_html = []
             for _, row in cons_df.iterrows():
                 matched = row["Vote"] == pred_label
                 d_cls = "" if matched else "dissent"
-                v_txt = "✓ Agree" if matched else "⚠ Dissent"
+                v_txt = tr(lang, "agree_txt") if matched else tr(lang, "dissent_txt")
                 conf_w = max(4.0, min(100.0, float(row["Confidence (%)"])))
                 cards_html.append(
                     f'<div class="consensus-card {d_cls}">'
@@ -874,11 +881,11 @@ def render_predictor_tab(user: dict, best_pipe, tuned_dict: dict, bg_data, prese
                     f'<span class="vote-badge {d_cls}">{v_txt}</span></div>'
                     f'<div class="consensus-fam">{row["Family"]}</div>'
                     f'<div class="consensus-bar-track"><div class="consensus-bar-fill {d_cls}" style="width:{conf_w:.1f}%;"></div></div>'
-                    f'<div class="consensus-meta"><span>Vote: {row["Vote"]}</span><span>{row["Confidence (%)"]:.1f}%</span></div>'
+                    f'<div class="consensus-meta"><span>{tr(lang, "vote_lbl")}: {row["Vote"]}</span><span>{row["Confidence (%)"]:.1f}%</span></div>'
                     f'</div>'
                 )
             st.markdown(
-                f'<div class="consensus-head"><p class="consensus-title">Live 4-Family Model Consensus</p>'
+                f'<div class="consensus-head"><p class="consensus-title">{tr(lang, "cons_title")}</p>'
                 f'<span class="consensus-pill {pill_cls}">{pill_lbl}</span></div>'
                 f'<div class="consensus-grid">{"".join(cards_html)}</div>',
                 unsafe_allow_html=True,
@@ -886,32 +893,38 @@ def render_predictor_tab(user: dict, best_pipe, tuned_dict: dict, bg_data, prese
 
         shap_df = explain_single_prediction(best_pipe, bg_data, input_df, pred_idx)
         st.plotly_chart(chart_live_shap_bars(shap_df, pred_label), use_container_width=True)
-        st.info(summarize_shap_plain_english(shap_df, pred_label))
+        st.info(summarize_shap_bilingual(shap_df, pred_label, lang))
 
+        fao_rec_txt = format_fao_rec_bilingual(impact, pred_label, plot_area_ha, lang)
         if impact["is_cropland"]:
             fao_metrics_html = (
                 f'<div class="fao-metrics">'
-                f'<div class="fao-tile"><div class="fao-tile-lbl">Seasonal Net Irrigation ({plot_area_ha:.1f} ha)</div>'
+                f'<div class="fao-tile"><div class="fao-tile-lbl">{tr(lang, "fao_net")} ({plot_area_ha:.1f} ha)</div>'
                 f'<div class="fao-tile-val">{impact["total_water_m3"]:,.0f} m³</div></div>'
-                f'<div class="fao-tile"><div class="fao-tile-lbl">Groundwater Savings Potential</div>'
+                f'<div class="fao-tile"><div class="fao-tile-lbl">{tr(lang, "fao_save")}</div>'
                 f'<div class="fao-tile-val">{impact["potential_savings_m3"]:,.0f} m³ ({impact["savings_pct"]}%)</div></div>'
                 f'</div>'
             )
         else:
             fao_metrics_html = ""
         st.markdown(
-            f'<div class="fao-card"><p class="fao-eyebrow">FAO-56 Barind Irrigation Advisor</p>'
-            f'{fao_metrics_html}<p class="fao-rec">{impact["recommendation"]}</p></div>',
+            f'<div class="fao-card"><p class="fao-eyebrow">{tr(lang, "fao_title")}</p>'
+            f'{fao_metrics_html}<p class="fao-rec">{fao_rec_txt}</p></div>',
             unsafe_allow_html=True,
         )
 
-    with st.expander("Godagari 5-Crop What-If & Pumping Cost Simulator (BARC + FAO-56 Data)", expanded=False):
+        voice_ctx = build_voice_context(
+            lang, pred_label, conf_pct, agree_count, total_fam or 4, shap_df, impact, plot_area_ha
+        )
+        render_voice_assistant(voice_ctx)
+
+    with st.expander(tr(lang, "sim_expander"), expanded=False):
         crop_df = simulate_godagari_crops(plot_area_ha, pump_cost)
         g_c1, g_c2 = st.columns([1.15, 1])
         g_c1.plotly_chart(chart_godagari_crop_water(crop_df), use_container_width=True)
         g_c2.dataframe(crop_df, use_container_width=True, hide_index=True)
 
-    with st.expander("Developer REST API Preview (FastAPI `POST /predict`)", expanded=False):
+    with st.expander(tr(lang, "api_expander"), expanded=False):
         st.code("uvicorn api:app --host 127.0.0.1 --port 8000", language="powershell")
         api_c1, api_c2 = st.columns(2)
         api_c1.markdown("**Sample Request Payload**")
@@ -1203,30 +1216,29 @@ def render_user_panel(user: dict) -> None:
         if LOGO_JPG_PATH.exists():
             st.image(str(LOGO_JPG_PATH), width=130)
         st.markdown(f"### {user['full_name']}")
-        st.write(f"**Role:** {user['role']}  \n**Email:** {user['email']}")
+        lang = st.radio(
+            "Language / ভাষা",
+            ["en", "bn"],
+            format_func=lambda code: "English" if code == "en" else "বাংলা (Bangla)",
+            horizontal=True,
+            key="lang",
+        )
+        st.write(f"**{tr(lang, 'role')}:** {user['role']}  \n**{tr(lang, 'email')}:** {user['email']}")
         st.divider()
-        st.write(f"**Active Pipeline:** `{metadata['selected_model']}`")
-        st.metric("Holdout Accuracy", f"{metadata['test_accuracy_pct']:.2f}%")
-        st.metric("ROC-AUC (OvR)", f"{metadata['test_roc_auc']:.4f}")
+        st.write(f"**{tr(lang, 'active_pipe')}:** `{metadata['selected_model']}`")
+        st.metric(tr(lang, "holdout_acc"), f"{metadata['test_accuracy_pct']:.2f}%")
+        st.metric(tr(lang, "roc_auc"), f"{metadata['test_roc_auc']:.4f}")
         st.divider()
-        if st.button("Sign Out", use_container_width=True):
+        if st.button(tr(lang, "sign_out"), use_container_width=True):
             st.session_state.pop("user", None)
             st.rerun()
 
-    render_kpi_strip(metadata, eval_sum)
+    render_kpi_strip(metadata, eval_sum, lang)
 
-    t_pred, t_comp, t_map, t_hist, t_eda, t_bench, t_team = st.tabs([
-        "Live Predictor & Consensus",
-        "Compare Scenarios",
-        "Spatial Map & Batch CSV",
-        "My History",
-        "EDA, Ablation & Errors",
-        "9-Model Benchmark & SHAP",
-        "Industry & Team",
-    ])
+    t_pred, t_comp, t_map, t_hist, t_eda, t_bench, t_team = st.tabs(tr(lang, "tabs"))
 
     with t_pred:
-        render_predictor_tab(user, best_pipe, tuned_dict, bg_data, presets)
+        render_predictor_tab(user, best_pipe, tuned_dict, bg_data, presets, lang)
     with t_comp:
         render_comparator_tab(best_pipe, tuned_dict, bg_data, presets)
     with t_map:
@@ -1314,12 +1326,13 @@ def main() -> None:
             st.session_state["intro_done"] = True
             st.rerun()
         return
-    render_brand_header()
+    lang = st.session_state.get("lang", "en")
+    render_brand_header(lang)
     if "user" not in st.session_state:
         render_auth_page()
     else:
         render_user_panel(st.session_state["user"])
-    st.caption("AgriSense ML · Explainable Smart Agriculture Platform (CSE431, Fall 2026)")
+    st.caption(tr(lang, "footer"))
 
 
 if __name__ == "__main__":
