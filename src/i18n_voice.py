@@ -3,7 +3,7 @@
 import json
 import streamlit.components.v1 as components
 
-UI_VERSION = 2
+UI_VERSION = 3
 
 
 CLASS_BN = {
@@ -79,13 +79,13 @@ TEXTS = {
         "kpi_4": "Primary Deployed Pipeline",
         "kpi_3_val": "9 Models / 6 Families",
         "tabs": [
-            "Live Predictor & Consensus",
-            "Compare Scenarios",
-            "Spatial Map & Batch CSV",
-            "My History",
-            "EDA, Ablation & Errors",
-            "9-Model Benchmark & SHAP",
-            "Industry & Team",
+            "🎯 Live Predictor & Consensus",
+            "⚖️ Compare Scenarios",
+            "🗺️ Spatial Map & Batch CSV",
+            "🕒 My History",
+            "📊 EDA, Ablation & Errors",
+            "🏆 9-Model Benchmark & SHAP",
+            "👥 Industry & Team",
         ],
         "pred_title": "Live Predictor, 4-Family Consensus & Godagari Crop Simulator",
         "steps": ["Pick Field Preset", "Tune Sentinel-2 Bands", "Verify 4-Family Vote & SHAP", "Check Water Savings"],
@@ -132,13 +132,13 @@ TEXTS = {
         "kpi_4": "প্রধান ডিপ্লয়েড পাইপলাইন",
         "kpi_3_val": "৯ মডেল / ৬ ফ্যামিলি",
         "tabs": [
-            "লাইভ প্রেডিক্টর ও কনসেনসাস",
-            "দৃশ্যপট তুলনা",
-            "স্পেশিয়াল ম্যাপ ও ব্যাচ CSV",
-            "আমার ইতিহাস",
-            "EDA, অ্যাবলেশন ও ত্রুটি",
-            "৯-মডেল বেঞ্চমার্ক ও SHAP",
-            "ইন্ডাস্ট্রি ও টিম",
+            "🎯 লাইভ প্রেডিক্টর ও কনসেনসাস",
+            "⚖️ দৃশ্যপট তুলনা",
+            "🗺️ স্পেশিয়াল ম্যাপ ও ব্যাচ CSV",
+            "🕒 আমার ইতিহাস",
+            "📊 EDA, অ্যাবলেশন ও ত্রুটি",
+            "🏆 ৯-মডেল বেঞ্চমার্ক ও SHAP",
+            "👥 ইন্ডাস্ট্রি ও টিম",
         ],
         "pred_title": "লাইভ প্রেডিক্টর, ৪-ফ্যামিলি কনসেনসাস ও গোদাগাড়ী ফসল সিমুলেটর",
         "steps": ["ফিল্ড প্রিসেট বাছুন", "Sentinel-2 ব্যান্ড টিউন", "৪-মডেল ভোট ও SHAP দেখুন", "পানি সাশ্রয় দেখুন"],

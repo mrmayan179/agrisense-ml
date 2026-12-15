@@ -32,7 +32,7 @@ if (
     not hasattr(_i18n_voice, "render_voice_assistant")
     or not hasattr(_i18n_voice, "build_voice_context")
     or not hasattr(_i18n_voice, "preset_banner_text")
-    or getattr(_i18n_voice, "UI_VERSION", 0) != 2
+    or getattr(_i18n_voice, "UI_VERSION", 0) != 3
 ):
     _i18n_voice = importlib.reload(_i18n_voice)
 if not hasattr(_ui_charts, "chart_class_probabilities") or not hasattr(_ui_charts, "chart_spectral_signature"):
@@ -194,23 +194,89 @@ def inject_clean_styles() -> None:
         }
         .kpi-label { font-size: 0.75rem; color: #065f46; margin: 0; font-weight: 600; word-break: normal; overflow-wrap: normal; }
         .kpi-val { font-size: 1.32rem; color: #022c22; margin: 2px 0 0 0; font-weight: 700; }
+        [data-testid="stTabs"] [role="tablist"],
         [data-baseweb="tab-list"] {
-            background: #dff3e8;
-            padding: 5px 6px;
-            border-radius: 12px;
-            border: 1px solid #a7f3d0;
-            gap: 4px;
+            background: linear-gradient(180deg, #ecf9f1 0%, #d4f0e0 100%) !important;
+            padding: 7px 8px !important;
+            border-radius: 14px !important;
+            border: 1.5px solid #6ee7b7 !important;
+            box-shadow: 0 6px 18px rgba(6, 78, 59, 0.10) !important;
+            gap: 6px !important;
+            flex-wrap: wrap !important;
+            overflow-x: visible !important;
+            align-items: center !important;
+            margin-bottom: 6px !important;
         }
+        [data-testid="stTabs"] [role="tablist"]::after {
+            display: none !important;
+            content: none !important;
+        }
+        [data-testid="stTab"],
         [data-baseweb="tab"] {
-            border-radius: 9px !important;
-            padding: 6px 12px !important;
+            height: auto !important;
+            min-height: 38px !important;
+            border-radius: 10px !important;
+            padding: 8px 14px !important;
+            background: rgba(255, 255, 255, 0.82) !important;
+            border: 1px solid #a7f3d0 !important;
             color: #064e3b !important;
-            font-weight: 600 !important;
+            font-size: 0.86rem !important;
+            font-weight: 700 !important;
+            box-shadow: 0 1px 4px rgba(6, 78, 59, 0.06) !important;
+            transition: all 160ms ease !important;
+            cursor: pointer !important;
         }
+        [data-testid="stTab"]:hover,
+        [data-baseweb="tab"]:hover {
+            background: #ffffff !important;
+            border-color: #10b981 !important;
+            color: #022c22 !important;
+            transform: translateY(-1px) !important;
+            box-shadow: 0 4px 10px rgba(5, 150, 105, 0.16) !important;
+        }
+        [data-testid="stTab"][aria-selected="true"],
+        [data-testid="stTab"][data-selected="true"],
         [data-baseweb="tab"][aria-selected="true"] {
-            background: linear-gradient(135deg, #047857 0%, #10b981 100%) !important;
+            background: linear-gradient(135deg, #022c22 0%, #047857 58%, #059669 100%) !important;
+            border-color: #34d399 !important;
             color: #ffffff !important;
-            box-shadow: 0 3px 10px rgba(5, 150, 105, 0.3) !important;
+            box-shadow: 0 5px 14px rgba(4, 120, 87, 0.34) !important;
+        }
+        [data-testid="stTab"][aria-selected="true"]:hover,
+        [data-testid="stTab"][data-selected="true"]:hover {
+            color: #ffffff !important;
+        }
+        [data-testid="stTab"] .react-aria-SelectionIndicator {
+            display: none !important;
+        }
+        [data-testid="stTab"] p,
+        [data-testid="stTab"] span,
+        [data-testid="stTab"] div {
+            color: inherit !important;
+            font-weight: inherit !important;
+            font-size: inherit !important;
+            margin: 0 !important;
+        }
+        [data-testid="stForm"] [data-testid="stTabs"] [role="tablist"] {
+            background: #eefaf3 !important;
+            padding: 5px 6px !important;
+            border-radius: 11px !important;
+            border: 1px solid #a7f3d0 !important;
+            box-shadow: none !important;
+            gap: 5px !important;
+        }
+        [data-testid="stForm"] [data-testid="stTab"] {
+            min-height: 32px !important;
+            padding: 5px 11px !important;
+            font-size: 0.79rem !important;
+            border-radius: 8px !important;
+        }
+        [data-testid="stTabsScrollLeft"],
+        [data-testid="stTabsScrollRight"] {
+            background: #ecfdf5 !important;
+            border: 1px solid #6ee7b7 !important;
+            color: #064e3b !important;
+            border-radius: 999px !important;
         }
         [data-testid="stMainBlockContainer"] [data-testid="stMetric"] {
             background: #ffffff;
