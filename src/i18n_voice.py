@@ -3,6 +3,8 @@
 import json
 import streamlit.components.v1 as components
 
+UI_VERSION = 2
+
 
 CLASS_BN = {
     "Cropland": "ফসলি জমি (Cropland)",
@@ -289,11 +291,11 @@ def render_voice_assistant(ctx: dict) -> None:
     """Render a compact, zero-API-key Voice Readout & Q&A assistant styled in forest emerald."""
     payload = json.dumps(ctx, ensure_ascii=False).replace("</", "<\\/")
     is_bn = ctx["lang"] == "bn"
-    heading = "AgriSense ভয়েস ও প্রশ্নোত্তর সহায়ক (ফ্রি · অফলাইন-নিরাপদ)" if is_bn else "AgriSense Voice & Q&A Assistant (Free · Zero API Key)"
-    sub = "ফলাফল বাংলায়/ইংরেজিতে শুনুন অথবা মাইকে/লিখে এই প্রেডিকশন সম্পর্কে প্রশ্ন করুন।" if is_bn else "Listen to the verdict aloud, or ask a question by voice or text about this live prediction."
+    heading = "AgriSense ভয়েস ও প্রশ্নোত্তর সহায়ক" if is_bn else "AgriSense Voice & Q&A Assistant"
+    sub = "ফলাফল শুনুন অথবা মাইকে/লিখে প্রশ্ন করুন।" if is_bn else "Listen to the verdict aloud, or ask by voice or text."
     btn_speak = "🔊 ফলাফল শুনুন" if is_bn else "🔊 Speak Verdict"
     btn_stop = "⏹ থামান" if is_bn else "⏹ Stop"
-    btn_mic = "🎤 মাইকে প্রশ্ন করুন" if is_bn else "🎤 Ask by Voice"
+    btn_mic = "🎤 মাইকে প্রশ্ন" if is_bn else "🎤 Ask by Voice"
     btn_ask = "উত্তর দেখুন" if is_bn else "Ask"
     placeholder = "যেমন: কত পানি বাঁচবে? / কেন ফসলি জমি?" if is_bn else "e.g., How much water is saved? Why this class?"
 
@@ -424,13 +426,26 @@ def render_voice_assistant(ctx: dict) -> None:
     color: #ecfdf5;
     min-height: 44px;
   }}
+  @media (max-width: 560px) {{
+    .va-card {{ padding: 10px 11px; }}
+    .va-title {{ font-size: 0.82rem; }}
+    .va-status {{ font-size: 0.66rem; padding: 2px 7px; }}
+    .va-sub {{ font-size: 0.72rem; margin-bottom: 7px; }}
+    .va-actions {{ gap: 5px; margin-bottom: 7px; }}
+    .va-btn {{ padding: 5px 9px; font-size: 0.72rem; }}
+    .va-row {{ margin-bottom: 6px; }}
+    .va-input {{ padding: 6px 9px; font-size: 0.75rem; }}
+    .chips {{ gap: 4px; margin-bottom: 6px; }}
+    .chip-btn {{ padding: 3px 8px; font-size: 0.69rem; }}
+    .va-answer {{ padding: 7px 10px; font-size: 0.74rem; line-height: 1.38; min-height: 38px; }}
+  }}
 </style>
 </head>
 <body>
   <div class="va-card">
     <div class="va-head">
       <span class="va-title">{heading}</span>
-      <span id="va-status" class="va-status">{'প্রস্তুত' if is_bn else 'Ready'}</span>
+      <span id="va-status" class="va-status">{'ফ্রি · প্রস্তুত' if is_bn else 'Free · Ready'}</span>
     </div>
     <p class="va-sub">{sub}</p>
     <div class="va-actions">
@@ -569,4 +584,4 @@ def render_voice_assistant(ctx: dict) -> None:
 </body>
 </html>
 """
-    components.html(html, height=276, scrolling=False)
+    components.html(html, height=286, scrolling=True)

@@ -32,6 +32,7 @@ if (
     not hasattr(_i18n_voice, "render_voice_assistant")
     or not hasattr(_i18n_voice, "build_voice_context")
     or not hasattr(_i18n_voice, "preset_banner_text")
+    or getattr(_i18n_voice, "UI_VERSION", 0) != 2
 ):
     _i18n_voice = importlib.reload(_i18n_voice)
 if not hasattr(_ui_charts, "chart_class_probabilities") or not hasattr(_ui_charts, "chart_spectral_signature"):
